@@ -505,9 +505,9 @@ PIXART_KANIT=1 npm test
 - **Satır sonları:** Çalışma ağacında birkaç CRLF satırı var; git commit sırasında LF'ye çeviriyor. Derleme için 2. adım yeterli; ayrıca checkout ya da reset gerekmiyor.
 
 ### Uygulama için kritik dosyalar
-- C:\Users\mustafa\Desktop\Pixart\viewer.js
-- C:\Users\mustafa\Desktop\Pixart\template.html
-- C:\Users\mustafa\Desktop\Pixart\build.cjs
-- C:\Users\mustafa\Desktop\Pixart\package.json
-- C:\Users\mustafa\Desktop\Pixart\tests\widget-portresi.test.mjs (yeni)
-- C:\Users\mustafa\Desktop\Pixart\GELISIM.md
+- viewer.js
+- template.html
+- build.cjs
+- package.json
+- tests\widget-portresi.test.mjs (yeni)
+- GELISIM.md
