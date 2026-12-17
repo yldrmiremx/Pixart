@@ -31,3 +31,5 @@ node build.cjs
 ~~~
 
 GLB dosyası temel geometriyi ve yüz şekil anahtarlarını taşır. Kil efekti ve hareketler tarayıcıda uygulanır. Three.js lisansı [burada](Three-LICENSE.txt). Henüz kamera takibi ve masaüstü maskotu yoktur.
+
+[Claude için iPhone widget ve geliştirme promptu](CLAUDE-DEVAM.md)

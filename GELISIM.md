@@ -35,3 +35,6 @@ Kod, konseptler, testler ve dokümantasyonun hazırlanmasında OpenAI Codex ve g
 ## Sonraki çalışma
 
 Kamera ve çoklu kişi kontrolleri, ölçümlerin farklı kişilerde sınanması, vücut iskeleti ve masaüstü penceresi açık işlerdir. Sonraki her çalışma için tarih, amaç, değişen dosya, test sonucu, sınırlama ve commit bağlantısı aynı gün eklenebilir.
+
+## 18 Aralık · Mobil deneme tasarımı
+Claude'un kişisel iOS widget özelliği incelendi. [Devam promptu](CLAUDE-DEVAM.md) widget oluşturma ve masaüstü kaynak kodunu geliştirme işlerini ayırıyor. Telefonda kurulum ve gerçek takvim bağlantısı henüz doğrulanmadı. Paylaşılan deney defterinde dosya özetleriyle kişisel fotoğraf eşleştirmesi kaldırıldı. Arşivden çıkarılan iki defter kayıt ve varsayılan profil modlarında yeniden çalıştırıldı.
