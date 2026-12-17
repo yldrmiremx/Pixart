@@ -204,7 +204,7 @@ Mevcut `template.html` zaten `position: sticky` kullanıyor. Kendi sitemizde kü
 |---|---|
 | Claude | Mimari, uygulama planı, kod geliştirme koordinasyonu |
 | Astra | Ürün eleştirisi, deney tasarımı, kabul kriterleri, bağımsız kod ve çıktı incelemesi |
-| Mustafa | Ürün yönü, görsel tercihler, gerçek cihaz deneyimi ve akademik anlatım |
+| Öğrenci | Ürün yönü, görsel tercihler, gerçek cihaz deneyimi ve akademik anlatım |
 
 ### Ocak teslimi için önerdiğim sıra
 
