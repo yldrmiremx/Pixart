@@ -1,0 +1,12 @@
+name: pixart
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      - jupyterlab==4.7.0
+      - ipykernel==7.4.0
+      - mediapipe==1.4.0
+      - opencv-contrib-python==5.1.0.95
+      - numpy==2.5.5
