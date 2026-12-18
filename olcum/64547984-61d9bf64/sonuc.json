@@ -1,0 +1,697 @@
+{
+  "utc": "2026-12-18T00:08:33.655Z",
+  "ids": [
+    "645479847ca560eb3e5225b472c95f6a78cd808c",
+    "61d9bf6431a104e517edc64a810f12bab6d53e3a"
+  ],
+  "node": "v24.20.0",
+  "chrome": "159.0.8154.107",
+  "rows": [
+    {
+      "v": 1,
+      "label": "normal",
+      "ok": true,
+      "cli": true,
+      "viewer": true
+    },
+    {
+      "v": 1,
+      "label": "ek alan",
+      "ok": true,
+      "cli": true,
+      "viewer": true
+    },
+    {
+      "v": 1,
+      "label": "size=85",
+      "ok": true,
+      "cli": true,
+      "viewer": true
+    },
+    {
+      "v": 1,
+      "label": "size=114",
+      "ok": true,
+      "cli": true,
+      "viewer": true
+    },
+    {
+      "v": 1,
+      "label": "size=84",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 1,
+      "label": "size=115",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 1,
+      "label": "size=85.5",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 1,
+      "label": "size=undefined",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 1,
+      "label": "JawWidth=-75",
+      "ok": true,
+      "cli": true,
+      "viewer": true
+    },
+    {
+      "v": 1,
+      "label": "JawWidth=75",
+      "ok": true,
+      "cli": true,
+      "viewer": true
+    },
+    {
+      "v": 1,
+      "label": "JawWidth=-76",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 1,
+      "label": "JawWidth=76",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 1,
+      "label": "JawWidth=-74.5",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 1,
+      "label": "JawWidth=undefined",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 1,
+      "label": "NoseDepth=-65",
+      "ok": true,
+      "cli": true,
+      "viewer": true
+    },
+    {
+      "v": 1,
+      "label": "NoseDepth=65",
+      "ok": true,
+      "cli": true,
+      "viewer": true
+    },
+    {
+      "v": 1,
+      "label": "NoseDepth=-66",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 1,
+      "label": "NoseDepth=66",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 1,
+      "label": "NoseDepth=-64.5",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 1,
+      "label": "NoseDepth=undefined",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 1,
+      "label": "Cheeks=-75",
+      "ok": true,
+      "cli": true,
+      "viewer": true
+    },
+    {
+      "v": 1,
+      "label": "Cheeks=75",
+      "ok": true,
+      "cli": true,
+      "viewer": true
+    },
+    {
+      "v": 1,
+      "label": "Cheeks=-76",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 1,
+      "label": "Cheeks=76",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 1,
+      "label": "Cheeks=-74.5",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 1,
+      "label": "Cheeks=undefined",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 1,
+      "label": "eyes=0",
+      "ok": true,
+      "cli": true,
+      "viewer": true
+    },
+    {
+      "v": 1,
+      "label": "eyes=120",
+      "ok": true,
+      "cli": true,
+      "viewer": true
+    },
+    {
+      "v": 1,
+      "label": "eyes=-1",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 1,
+      "label": "eyes=121",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 1,
+      "label": "eyes=0.5",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 1,
+      "label": "eyes=undefined",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 1,
+      "label": "brows=-50",
+      "ok": true,
+      "cli": true,
+      "viewer": true
+    },
+    {
+      "v": 1,
+      "label": "brows=60",
+      "ok": true,
+      "cli": true,
+      "viewer": true
+    },
+    {
+      "v": 1,
+      "label": "brows=-51",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 1,
+      "label": "brows=61",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 1,
+      "label": "brows=-49.5",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 1,
+      "label": "brows=undefined",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 1,
+      "label": "clay=0",
+      "ok": true,
+      "cli": true,
+      "viewer": true
+    },
+    {
+      "v": 1,
+      "label": "clay=100",
+      "ok": true,
+      "cli": true,
+      "viewer": true
+    },
+    {
+      "v": 1,
+      "label": "clay=-1",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 1,
+      "label": "clay=101",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 1,
+      "label": "clay=0.5",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 1,
+      "label": "clay=undefined",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 1,
+      "label": "hat sayı",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 1,
+      "label": "beard sayı",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 1,
+      "label": "sürüm 3",
+      "ok": false,
+      "cli": false,
+      "viewer": true
+    },
+    {
+      "v": 2,
+      "label": "normal",
+      "ok": true,
+      "cli": true,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "ek alan",
+      "ok": true,
+      "cli": true,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "size=85",
+      "ok": true,
+      "cli": true,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "size=114",
+      "ok": true,
+      "cli": true,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "size=84",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "size=115",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "size=85.5",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "size=undefined",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "JawWidth=-75",
+      "ok": true,
+      "cli": true,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "JawWidth=75",
+      "ok": true,
+      "cli": true,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "JawWidth=-76",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "JawWidth=76",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "JawWidth=-74.5",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "JawWidth=undefined",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "NoseDepth=-65",
+      "ok": true,
+      "cli": true,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "NoseDepth=65",
+      "ok": true,
+      "cli": true,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "NoseDepth=-66",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "NoseDepth=66",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "NoseDepth=-64.5",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "NoseDepth=undefined",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "Cheeks=-75",
+      "ok": true,
+      "cli": true,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "Cheeks=75",
+      "ok": true,
+      "cli": true,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "Cheeks=-76",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "Cheeks=76",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "Cheeks=-74.5",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "Cheeks=undefined",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "eyes=0",
+      "ok": true,
+      "cli": true,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "eyes=120",
+      "ok": true,
+      "cli": true,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "eyes=-1",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "eyes=121",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "eyes=0.5",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "eyes=undefined",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "brows=-50",
+      "ok": true,
+      "cli": true,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "brows=60",
+      "ok": true,
+      "cli": true,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "brows=-51",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "brows=61",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "brows=-49.5",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "brows=undefined",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "clay=0",
+      "ok": true,
+      "cli": true,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "clay=100",
+      "ok": true,
+      "cli": true,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "clay=-1",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "clay=101",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "clay=0.5",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "clay=undefined",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "hat sayı",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "beard sayı",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "sürüm 3",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "neseli",
+      "ok": true,
+      "cli": true,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "asi",
+      "ok": true,
+      "cli": true,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "heyecanli",
+      "ok": true,
+      "cli": true,
+      "viewer": false
+    },
+    {
+      "v": 2,
+      "label": "yanlis",
+      "ok": false,
+      "cli": false,
+      "viewer": false
+    }
+  ]
+}
