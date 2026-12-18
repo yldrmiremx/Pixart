@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="site.css">
+<title>Pixart · Kil karakter atölyesi</title>
+<header><a class="brand" href="index.html">Pixart</a>
+<nav><a href="#neden">Neden Pixart?</a><a href="#kurulum">Kurulum</a><a href="demo.html">Avatar demosu ↗</a></nav></header>
+<main>
+<section class="hero">
+  <div>
+    <h1>Yüzünden bir<br><span>kil karakter.</span></h1>
+    <p>Önden bir fotoğrafla Jupyter’da yüz ölçülerini çıkar. Ya da örnek karakteri açıp çenesinden kaşlarına kadar kendin şekillendir.</p>
+    <a class="action" href="../Pixart.html">Atölyeyi aç　↗</a>
+    <a href="demo.html">Avatarı dene</a>
+  </div>
+  <figure>
+    <div class="portrait"><img src="../Onizleme.png" alt="Koyu saçlı, sakallı örnek kil karakterin yakın plan görünümü"></div>
+    <figcaption>01　/　Örnek model</figcaption>
+  </figure>
+</section>
+<section id="neden">
+  <h2>Neden Pixart?</h2>
+  <div class="reasons">
+    <article><h3>Fotoğrafından başlayan bir karakter.</h3>MediaPipe çene genişliğini ve göz açıklığını ölçer. 3D defteri bu oranları modelin iki ayarına aktarır.</article>
+    <article><h3>Fotoğrafın sende kalır.</h3>Analiz bilgisayarında çalışır. Başlamak için fotoğrafını bir hizmete yüklemen gerekmez.</article>
+    <article><h3>Son sözü sen söylersin.</h3>Yüz hatlarını değiştir, bereyi dene ve kil dokusunu ayarla. Modeli döndürerek sonucu incele.</article>
+    <article><h3>Karakterini yanında taşı.</h3>Ayarlarını küçük bir JSON dosyasına kaydet. Atölyede Yükle ile kaldığın yerden devam et.</article>
+    <article><h3>Widget'ın görselini Pixart üretir.</h3>Aynı modelden aynı ışıkta ve kadrajda dört ifade al. <a href="#paket">Paketi incele</a></article>
+    <article><h3>Nasıl çalıştığını görebilirsin.</h3>Projedeki Jupyter defterlerinde yüz noktalarını, ölçüm yöntemini ve aktarım adımlarını inceleyebilirsin.</article>
+  </div>
+</section>
+<section class="pair">
+  <div id="kurulum"><h2>Yerel kurulum</h2>
+    <p>Node.js 18 veya üstüyle, npm paketi yayımlandığında komut satırında çalıştır.</p>
+    <pre>npx pixart</pre>
+    <p>Şimdilik proje klasöründeki <a href="../Pixart.html">Pixart.html</a> dosyasını Chrome veya Edge ile açabilirsin. Fotoğraf analizi için ayrıca Jupyter gerekir.</p>
+  </div>
+  <div id="paket"><h2>Widget paketi</h2>
+    <p>ZIP dosyasında sakin, neşeli, asi ve heyecanlı ifadelerin şeffaf PNG’leri, <code>manifest.json</code> ve Claude için Türkçe bir istem bulunur.</p>
+    <p>Claude’un iOS widget’ında kişisel PNG desteği henüz doğrulanmadı. Profil değişiklikleri otomatik aktarılmaz. Paylaştığın portre seni tanınabilir kılabilir.</p>
+    <p>iPhone’da widget eklendiği ana ekran sayfasında kalır. <a href="demo.html">Sabit avatar</a> ise yalnızca eklendiği web sayfasında kaydırmayı takip eder.</p>
+  </div>
+</section>
+</main>
+<footer>Pixart　/　Görüntü İşleme dersi · Bireysel proje</footer>
+</html>

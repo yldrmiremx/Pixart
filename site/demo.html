@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="site.css">
+<script src="pixart-avatar.js" defer></script>
+<title>Pixart · Sabit avatar demosu</title>
+<header><a class="brand" href="index.html">Pixart</a><a href="index.html">← Ana sayfa</a></header>
+<pixart-avatar src="../kanit/widget-portresi-512.png" alt="Pixart’ın örnek kil karakteri" data-demo></pixart-avatar>
+<main class="demo">
+  <section>
+    <h1>Sayfa kayar.<br><span>Karakter kalır.</span></h1>
+    <p>Aşağı kaydırırken sağ alt köşeyi izle. Örnek portrenin yerini değiştirmeden sayfanın sonuna kadar gidebilirsin.</p>
+    <a href="#gizle">Gizlemeyi dene ↓</a>
+  </section>
+  <section id="gizle">
+    <h2>Biraz yer aç.</h2>
+    <p>Avatarı gizle düğmesiyle portreyi kaldır. Geri getirmek için Avatarı göster’e bas. Klavyede Tab ile düğmeye gelip Enter veya boşluk tuşunu kullanabilirsin.</p>
+    <p>Tarayıcın yerel depolamaya izin veriyorsa sayfayı yenilediğinde tercihin korunur.</p>
+  </section>
+  <section>
+    <h2>Kendi karakterini hazırla.</h2>
+    <p>Atölyede kaşları, çeneyi ve kil dokusunu ayarla. Portreyi 512 × 512 piksel boyutunda şeffaf PNG olarak dışa aktar. Görseli <code>portre.png</code> adıyla kaydet.</p>
+    <p>Bu demoda kişisel fotoğraf kullanılmaz. Örnek portre yoksa küçük bir çizim görünür.</p>
+  </section>
+  <section>
+    <h2>Sayfana ekle.</h2>
+    <p><a download href="pixart-avatar.js">Bileşeni indir</a> ve görselle birlikte HTML dosyanın yanına koy. Aşağıdaki satırı sayfana ekle.</p>
+    <pre>&lt;script src="pixart-avatar.js" data-src="portre.png" data-alt="Kil karakterim" defer&gt;&lt;/script&gt;</pre>
+    <p>WebGL gerekmez. Herkese açık bir sitede portreni ziyaretçiler de görebilir.</p>
+  </section>
+  <section>
+    <h2>Sayfadan çıkınca ne olur?</h2>
+    <p>Bu avatar yalnızca bileşeni eklediğin web sayfalarında görünür. Claude widget’ı da iPhone’da yerleştirildiği ana ekran sayfasında durur. Başka uygulamaların üzerinde dolaşmaz.</p>
+    <a href="../Pixart.html">Atölyeyi aç ↗</a>
+  </section>
+</main>
+</html>

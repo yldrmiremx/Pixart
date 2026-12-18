@@ -5,7 +5,10 @@
   "bin": { "pixart": "bin/pixart.cjs" },
   "files": ["bin/", "schemas/", "Pixart.html", "Three-LICENSE.txt", "README.md"],
   "engines": { "node": ">=18" },
-  "scripts": { "test:cli": "node --test tests/cli.test.cjs" },
+  "scripts": {
+    "test:cli": "node --test tests/cli.test.cjs",
+    "test:site": "node --test tests/site.test.cjs"
+  },
   "dependencies": {
     "esbuild": "^0.28.2",
     "three": "^0.187.0"
