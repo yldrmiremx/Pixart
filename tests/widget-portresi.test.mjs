@@ -19,6 +19,25 @@ async function ac({w=1280,h=800,dpr=1,webgl=true}={}){
 }
 const kaydir=(page,id,v)=>page.$eval('#'+id,(e,v)=>{e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))},String(v))
 const basili=(page,id)=>page.$eval('#'+id,e=>e.getAttribute('aria-pressed'))
+async function portre(page,px){const [d]=await Promise.all([page.waitForEvent('download'),page.click(`[data-px="${px}"]`)]);return {ad:d.suggestedFilename(),buf:fs.readFileSync(await d.path())}}
+function parcalar(b){const t=[];for(let i=8;i<b.length;){const n=b.readUInt32BE(i);t.push(b.toString('latin1',i+4,i+8));i+=12+n}return t}
+function analiz(buf){const {width:w,height:h,data}=PNG.sync.read(buf),A=(x,y)=>data[(y*w+x)*4+3],N=Math.round(w*.04)
+ let bant=0,orta=0,ortaTop=0,opak=0,x0=w,x1=-1,y0=h,y1=-1
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const a=A(x,y);if(a>0){if(x<N||y<N||x>=w-N||y>=h-N)bant++;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+  if(a===255)opak++;if(x>=w/4&&x<3*w/4&&y>=h/4&&y<3*h/4){ortaTop++;if(a===255)orta++}}
+ return {w,h,N,koseler:[A(0,0),A(w-1,0),A(0,h-1),A(w-1,h-1)],bant,ortaOran:orta/ortaTop,opakOran:opak/(w*h),ust:y0,alt:h-1-y1,sol:x0,sag:w-1-x1,parcalar:parcalar(buf)}}
+function denetle(p,px){assert.equal(p.ad,`pixart-widget-portresi-${px}.png`);const a=analiz(p.buf)
+ assert.equal(a.w,px);assert.equal(a.h,px);assert.deepEqual(a.koseler,[0,0,0,0]);assert.equal(a.bant,0,'kenar bandında opak piksel: kırpılma')
+ assert.ok(a.ortaOran>=.40,'karakter merkezde yeterince görünmüyor: '+a.ortaOran);assert.ok(a.opakOran>.10&&a.opakOran<.75,'opak oran: '+a.opakOran)
+ assert.ok(a.ust>=a.N&&a.ust<=.12*px,'üst boşluk: '+a.ust);assert.ok(a.alt>=a.N&&a.alt<=.12*px,'alt boşluk: '+a.alt);assert.ok(Math.abs(a.sol-a.sag)<=.03*px,'yatay ortalanmamış')
+ for(const t of ['tEXt','zTXt','iTXt','eXIf','tIME'])assert.ok(!a.parcalar.includes(t),'PNG meta verisi: '+t);return a}
+function benzer(b1,b2){const p=PNG.sync.read(b1),q=PNG.sync.read(b2);assert.equal(p.width,q.width);let f=0
+ for(let i=0;i<p.data.length;i+=4){let d=0;for(let k=0;k<4;k++)d=Math.max(d,Math.abs(p.data[i+k]-q.data[i+k]));if(d>2)f++}
+ assert.ok(f/(p.width*p.height)<=.001,`farklı piksel oranı ${f}`)}
+const durum=page=>page.evaluate(()=>window.pixartDurum()), ekran=page=>page.evaluate(()=>document.querySelector('main canvas').toDataURL())
+let referansSoz=null
+// Varsayılan profilin 512 px portresi; T4 üretir, diğer testler aynı promise'i bekler.
+function referans(){return referansSoz??=(async()=>{const {ctx,page}=await ac();try{return (await portre(page,512)).buf}finally{await ctx.close()}})()}
 
 test('T1 açılış: 7 sürgü, konsol hatası ve dış istek yok',S,async()=>{
  const {ctx,page,hatalar,disari}=await ac()
@@ -49,8 +68,32 @@ test('T2 JSON kaydet, sıfırla, yükle ve geçersiz dosya uyarısı',S,async()=
 test('T3 WebGL yokken anlaşılır uyarı ve kapalı düğmeler',S,async()=>{
  const {ctx,page,hatalar,disari}=await ac({webgl:false})
  assert.ok(await page.isVisible('#nogl')); assert.match(await page.textContent('#nogl'),/WebGL/)
- for(const s of ['#save','#hat'])assert.ok(await page.isDisabled(s),s+' açık kaldı')
+ for(const s of ['#save','#hat','[data-px="512"]','[data-px="1024"]'])assert.ok(await page.isDisabled(s),s+' açık kaldı')
  assert.equal(await page.$('body.ready'),null)
  assert.deepEqual(hatalar,[]); assert.deepEqual(disari,[])
+ await ctx.close()
+})
+
+test('T4 varsayılan profil: 512 ve 1024 portre, durum ve ekran aynen geri',S,async()=>{
+ const {ctx,page,hatalar,disari}=await ac()
+ const d0=await durum(page),e0=await ekran(page)
+ assert.equal(d0.alfa,0); assert.equal(d0.kirpma,0)
+ const p512=await portre(page,512),a=denetle(p512,512)
+ assert.deepEqual(await durum(page),d0); assert.ok(await ekran(page)===e0,'ana ekran değişti')
+ denetle(await portre(page,1024),1024)
+ assert.deepEqual(await durum(page),d0); assert.ok(await ekran(page)===e0,'ana ekran değişti')
+ assert.deepEqual(hatalar,[]); assert.deepEqual(disari,[])
+ referansSoz??=Promise.resolve(p512.buf)
+ if(process.env.PIXART_KANIT==='1'){fs.mkdirSync(path.join(kok,'kanit'),{recursive:true});fs.writeFileSync(path.join(kok,'kanit','widget-portresi-512.png'),p512.buf)}
+ console.log('ölçüm 512:',JSON.stringify({ust:a.ust,alt:a.alt,sol:a.sol,sag:a.sag,orta:+(a.ortaOran*100).toFixed(1),opak:+(a.opakOran*100).toFixed(1),bayt:p512.buf.length}))
+ await ctx.close()
+})
+
+test('T5 en kötü durum: baş 114 ve bere',S,async()=>{
+ const {ctx,page,hatalar}=await ac()
+ await kaydir(page,'size',114); await page.click('#hat')
+ const d0=await durum(page)
+ for(const px of [512,1024]){denetle(await portre(page,px),px); assert.deepEqual(await durum(page),d0)}
+ assert.deepEqual(hatalar,[])
  await ctx.close()
 })
