@@ -1,7 +1,7 @@
 {
   "scripts": {
     "build": "node build.cjs",
-    "test": "node build.cjs && node --test tests/widget-portresi.test.mjs"
+    "test": "node build.cjs && node --test --test-concurrency=1 tests/*.test.mjs"
   },
   "dependencies": {
     "esbuild": "^0.28.2",
