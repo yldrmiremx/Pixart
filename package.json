@@ -1,4 +1,11 @@
 {
+  "name": "pixart",
+  "version": "0.2.0",
+  "description": "Pixart yerel karakter atölyesi ve profil doğrulayıcısı",
+  "bin": { "pixart": "bin/pixart.cjs" },
+  "files": ["bin/", "schemas/", "Pixart.html", "Three-LICENSE.txt", "README.md"],
+  "engines": { "node": ">=18" },
+  "scripts": { "test:cli": "node --test tests/cli.test.cjs" },
   "dependencies": {
     "esbuild": "^0.28.2",
     "three": "^0.187.0"

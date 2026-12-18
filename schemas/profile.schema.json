@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "type": "object",
+      "not": { "required": ["pixart"] },
+      "allOf": [{ "$ref": "#/$defs/kimlik" }, { "$ref": "#/$defs/gorunum" }]
+    },
+    {
+      "type": "object",
+      "required": ["pixart", "kimlik", "gorunum", "durum"],
+      "properties": {
+        "pixart": { "const": 2 },
+        "kimlik": { "$ref": "#/$defs/kimlik" },
+        "gorunum": { "$ref": "#/$defs/gorunum" },
+        "durum": {
+          "type": "object",
+          "required": ["ifade"],
+          "properties": {
+            "ifade": { "enum": ["sakin", "neseli", "asi", "heyecanli"] }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "kimlik": {
+      "type": "object",
+      "required": ["size", "JawWidth", "NoseDepth", "Cheeks", "eyes", "brows"],
+      "properties": {
+        "size": { "type": "integer", "minimum": 85, "maximum": 114 },
+        "JawWidth": { "type": "integer", "minimum": -75, "maximum": 75 },
+        "NoseDepth": { "type": "integer", "minimum": -65, "maximum": 65 },
+        "Cheeks": { "type": "integer", "minimum": -75, "maximum": 75 },
+        "eyes": { "type": "integer", "minimum": 0, "maximum": 120 },
+        "brows": { "type": "integer", "minimum": -50, "maximum": 60 }
+      }
+    },
+    "gorunum": {
+      "type": "object",
+      "required": ["clay", "hat", "beard"],
+      "properties": {
+        "clay": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "hat": { "type": "boolean" },
+        "beard": { "type": "boolean" }
+      }
+    }
+  }
+}
