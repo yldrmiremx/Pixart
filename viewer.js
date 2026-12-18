@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {parameters} from './pixart-profil.mjs'
 const $=s=>document.querySelector(s)
 function hasWebGL(){try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch{return false}}
 function noWebGL(){document.body.classList.add('nogl');$('#nogl').hidden=false;for(const e of document.querySelectorAll('aside button,aside input'))e.disabled=true}
@@ -20,8 +21,6 @@ function render(){r.render(scene,cam)}
 function resize(){let w=stage.clientWidth,h=stage.clientHeight,a=w/h,b=focus?1.75:2.91;b=Math.max(b,1.32/a);cam.left=-a*b;cam.right=a*b;cam.top=b;cam.bottom=-b;cam.updateProjectionMatrix();r.setSize(w,h);render()}
 function view(){let y=focus?3.6:2.45;cam.zoom=1;ctrl.target.set(0,y,0);cam.position.set(2.15,y+1.04,10);ctrl.update();resize()}
 new ResizeObserver(resize).observe(stage);ctrl.addEventListener('change',render)
-const parameters=[
-['size','Baş boyutu',85,114,94],['JawWidth','Çene genişliği',-75,75,0],['NoseDepth','Burun derinliği',-65,65,0],['Cheeks','Yanak dolgunluğu',-75,75,0],['eyes','Göz açıklığı',0,120,81],['brows','Kaş yüksekliği',-50,60,0],['clay','Kil dokusu',0,100,52]]
 let cfg={hat:false,beard:true,...Object.fromEntries(parameters.map(([k,a,b,c,d])=>[k,d]))},defaults={...cfg}
 function update(){
  if(!root)return
