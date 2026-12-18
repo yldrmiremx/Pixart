@@ -38,3 +38,7 @@ Kamera ve çoklu kişi kontrolleri, ölçümlerin farklı kişilerde sınanması
 
 ## 18 Aralık · Mobil deneme tasarımı
 Claude'un kişisel iOS widget özelliği incelendi. [Devam promptu](CLAUDE-DEVAM.md) widget oluşturma ve masaüstü kaynak kodunu geliştirme işlerini ayırıyor. Telefonda kurulum ve gerçek takvim bağlantısı henüz doğrulanmadı. Paylaşılan deney defterinde dosya özetleriyle kişisel fotoğraf eşleştirmesi kaldırıldı. Arşivden çıkarılan iki defter kayıt ve varsayılan profil modlarında yeniden çalıştırıldı.
+
+## 18 Aralık 2026 · JupyterLab sunum denemesi
+
+Pixart-3D.ipynb içine portre seçimi, ölçüm çizgileri, profil sınır denetimi ve tarihli kayıt eklendi. environment.yml içine ipywidgets ve matplotlib eklendi. Önden çekilmiş bir test portresinde hesaplanan iki ayar JupyterLab içindeki 3D panelle eşleşti. Örneğe dönüş ve bere değişimi denendi. Boş, bozuk ve yüzsüz girdiler ayrı ayrı reddedildi. Deney defteri kayıt modunda çalıştırıldı. Bu testler farklı insanlarda benzerlik oranı ölçmez. Kamera takibi kapsam dışındadır.
