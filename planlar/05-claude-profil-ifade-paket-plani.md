@@ -1,60 +1,67 @@
-> **Orkestra notları (18 Aralık 2026):**
-> - Bu ek plan, Plan ajanı tarafından xhigh effort ile hazırlandı. Kodlama medium effort ile yapılacak.
-> - **Zorunlu ek: Codex'in bağımsız test bulgusu.** Düz v1 alanları ile `"pixart":3` içeren dosyayı atölye kabul etti, CLI reddetti.
->   - `tests/ornekler/profiller.json` dosyasına `v1-alanlar-pixart-3` vakası (düz 9 v1 alanı + `"pixart":3` → geçersiz) eklenir.
->   - A-yük-3 bu vakayı, ayarlar önceden değiştirilmişken (size 114, bere açık) çalıştırır. `durum`, `ekran` ve kaydedilen JSON değişmemelidir.
->   - U5 parite testi Astra'nın CLI'ı birleştiğinde koşulsuz çalışır.
->   - Codex'e göre 47 v1 örneğinin 1'inde atölye CLI'dan farklı karar veriyor. Örnek seti bu farkı yakalayacak adaylarla genişletilir: ondalık, string sayı, `__proto__`/`constructor` anahtarı, 0/1 boolean, eksik + ek alan.
-> - Git kimliği `Pixart Project <pixart@example.invalid>` (yerel ayar). Push her zaman açık hedefle yapılır.
+> **Orkestra notu (18 Aralık 2026):** rev2, Plan ajanının (xhigh) Codex bulgusunu işleyen sürümüdür ve önceki 05 metninin yerine geçer. Kodlama medium effort ile, `gelistirme/v0.2-claude` dalında yapılır. Codex düzeltmesini içeren commit A3.
 
-# Ek plan: üç katmanlı profil, dört ifade, widget paketi
+# Ek plan rev2: profil v2, dört ifade, widget paketi ve CLI paritesi
 
-Plan, portre planının (planlar/04) 4. ve 5. adımları `gelistirme/v0.2-claude` dalında bittikten sonra uygulanacak. Kodlayıcı aynı dalda devam ediyor.
+Bu sürüm `planlar/05`'in yerine geçer. Kodlayıcı `gelistirme/v0.2-claude` dalında, `b5c9f01` üzerinde devam eder; portre planının 1–6. adımları orada tamamlanmış durumda.
 
-**Bu turda incelediklerim:** v0.2 dallarının durumu, `planlar/02` ve `planlar/03` (Astra'nın kabul kriterleri) ve Astra'nın ana çalışma ağacında henüz commit edilmemiş `bin/pixart.cjs` ve `schemas/profile.schema.json` dosyaları. GLB'deki düğüm ve morph adlarını önceki turda dosyanın JSON bölümünden çıkarmıştım. Hiçbir dosyayı değiştirmedim.
+## 0. rev2'de neler değişti
 
-## Planı belirleyen bulgular
+- **Sürüm kuralı (zorunlu):** Nesnenin kendi `pixart` anahtarı varsa yalnızca `2` kabul edilir. Dosyada düz v1 alanları olsa bile başka her değer reddedilir.
+- **Başarısız yükleme etkin profili korur:** `pixartDurum()` çıktısının JSON metni, tuval piksel dökümü ve Kaydet çıktısı bayt bayt aynı kalmalı.
+- **Örnek seti `tests/fixtures/profiller/` altına taşındı:** `tests/ornekler/profiller.json` iptal. Yeni sette 136 dosya var (66 v1, 64 v2, 6 sürümsüz). Etiket dosya adında. Codex'in 98 vakası birebir içinde.
+- **Zorunlu regresyon testi REG-1:** Ayarlar önceden değiştirilmişken (size 114, bere açık, ifade asi) düz v1 + `pixart:3` yüklenir. Dosya reddedilmeli, durum, ekran ve Kaydet çıktısı bayt bayt aynı kalmalı.
+- **Parite kararı:** Ortak modül yerine parite testi seçildi (gerekçe 2. bölümde).
+- **Adımlar inceltildi:** A1 bölündü. Adım dizisi artık A0–A5, B1–B3. Düzeltmeyi içeren commit **A3**.
 
-- **Ağız için şekil anahtarı yok.** GLB'deki morph hedefleri şunlar:
-  - `Face`: `JawWidth`, `NoseDepth`, `Cheeks`
-  - `BeardParts`: `JawWidth`
-  - `HeadParts`: `NoseDepth`
+## 1. Codex bulgusunun kök nedeni
 
-  `Mouth` ve içindeki `MouthParts` (Lip ve Crease parçaları) morph'suz, katı bir gruptur. Bu yüzden ifadeler göz açıklığı, kaş yüksekliği ve eğimi, bir de baş rotasyonuyla sınırlı kalacak. Ağıza dönüşüm ya da yeni geometri uygulanmayacak.
-  - Gülümseme için ileride `model.py`'ye bir `Smile` şekil anahtarı eklemek gerekir; bu GLB'yi yeniden üretmeyi gerektiren ayrı bir iş.
-- **Pivot noktaları farklı.**
-  - `Eye1` ve `Eye-1` göz merkezinde duruyor (`translation ±0.351, 0.006, 0.767`). `scale.y` gözü kendi merkezinde sıkıştırıyor; kapaklar ve kirpikler de dahil.
-  - `Brow1` ve `Brow-1` ise baş merkezinde. Mevcut kod yalnızca `position.y=cfg.brows*.0015` uyguluyor. `rotation.z` verilirse kaş biraz da içe doğru kayar.
-- **Astra'nın doğrulayıcısı katı.** `bin/pixart.cjs` içindeki `profile()` şöyle karar veriyor:
-  - Nesnede kendi `pixart` anahtarı varsa v2 yolu kullanılıyor. `pixart === 2`, `kimlik`, `gorunum` ve `durum.ifade` zorunlu.
-  - Yoksa v1 yolu: düz 9 alan.
-  - Sayılar `Number.isInteger` ve kapalı aralıkla, mantıksal alanlar `typeof boolean` ile denetleniyor. Bilinmeyen anahtarlar yok sayılıyor.
-  - `"pixart": null` da v2 yoluna girip reddediliyor.
-  - CLI dosyayı okurken BOM'u siliyor.
-  - `inject()`, `<script>window.pixartProfile=null;</script>` işaretinin yerine `profile(x)` çıktısını koyuyor. v2 için bu çıktı iç içe bir nesne.
+- **İki bulgu aslında tek vaka.** Codex'in `rapor/profil-olcumu` dalındaki `olcum/64547984-61d9bf64/RAPOR.md` dosyasının sapma listesinde v1 için tek satır var: "v1 · sürüm 3 · Atölye". "47 v1 örneğinden 46'sı doğru" bulgusu ayrı bir örnekten değil, bu `pixart:3` vakasından geliyor.
+- **Neden:** `61d9bf6`'daki `#load` işleyicisi `pixart` alanına hiç bakmıyor; dokuz düz alan geçerliyse dosyayı kabul ediyor. `pixart` değeri 1, 2, null ya da `"2"` olan düz dosyalar da aynı açığı tetikler. Bunlar Codex setinde yoktu; yeni sete eklendi.
+- **Diğer adaylar fark yaratmıyor.** Koordinatörün önerdiği 94.0 / 94.5, `__proto__`, `constructor`, string sayı, eksik + ek alan ve boolean yerine 0/1 vakalarında, kodu okuyarak iki tarafın da aynı kararı verdiğini gördüm. Hepsi yine de kalıcı vaka olarak sete giriyor.
+- **v2 sonuçları:** Atölye 19 geçerli v2 örneğinin 0'ını kabul ediyor, çünkü v2 desteği henüz yok. 32 hatalı v2 örneğinin hepsini reddetmesi v2 doğrulaması yaptığını göstermez.
+- **A3 sonrası beklenen:** `node olcum/profil.cjs 6454798 <A3 commit>` her iki taraf için 16/16, 31/31, 19/19, 32/32 vermeli. A3, Codex betiğiyle uyumlu kalır: `#load` işleyicisi `onchange` özelliği olarak atanmış ve `async` olmalı, ret durumunda `alert` çağırmalı, sayfada `body.ready` bulunmalı.
 
-  Mevcut `Object.assign(cfg,window.pixartProfile)` satırı v2 profilde karakteri bozar. Bu adımda değiştirilmesi şart.
-- **Ortam:** Node 24'te `zlib.crc32` var; ZIP testinde bağımsız CRC kontrolü olarak kullanılabilir. Git Bash'teki `tar` GNU tar ve ZIP okumaz. Windows'un kendi `System32\tar.exe` aracı (bsdtar) ZIP listeler.
-- **Push riski.** `push.default` ayarlı değil, yani varsayılan `simple`. v0.2-claude çalışma ağacında daha önce `origin/gelistirme/v0.2` izleniyor görünüyordu. Bu yüzden her push açık hedefle yapılacak: `git push -u origin gelistirme/v0.2-claude`. Kodlayıcı `origin/gelistirme/v0.2`'yi kendi dalına birleştirmeyecek (o dal şu an 1 commit önde; o commit yalnızca bir belge değişikliği). Birleştirme entegrasyon aşamasının işi.
+## 2. Parite kararı: parite testi (ortak modül şimdilik yok)
 
-## Genel kurallar
+**Seçilen yol:** Her taraf kendi doğrulayıcısını korur. Ortak örnek seti iki tarafa da verilir; dosya adındaki etiket, CLI `profile()`, CLI `validate` çıkış kodu, atölyenin `profilOku` fonksiyonu ve gerçek `#load` işleyicisi aynı kararı vermek zorunda.
 
-Portre planındaki (04) kurallar aynen geçerli:
-- Her commit öncesi gizlilik taraması.
-- Mevcut sıkışık kod stilini koru, LF satır sonu kullan.
-- Geriye tarihli commit yok, Git kimliğine dokunulmaz, PR açılmaz.
-- Atıf satırı, kodlama oturumunun sistem hatırlatmasında nasıl isteniyorsa öyle eklenir.
+**Çakışmayı neden azaltıyor:** Yalnızca `tests/` altına yeni dosyalar ekleniyor; bu klasör bizim. `bin/` ve `schemas/` klasörlerine dokunulmuyor.
 
-Ek kurallar:
-- **Pixart.html:** Her adımda `npm test` önce `node build.cjs` çalıştırır. Paketlenen kod değişen adımlarda yeniden derlenmiş Pixart.html aynı commit'e girer. A0 ve B1'de paketlenen kod değişmez. Orada `git status` Pixart.html'de fark göstermemeli; fark çıkarsa dur ve incele.
-- **Ön koşul:**
-  - Portre planının 4. ve 5. adımları commit edilmiş olmalı (`portrait(px)`, `bust()`, `CUT`, `MARGIN`, `pcam`, `indir`, `window.pixartDurum` ve `tests/widget-portresi.test.mjs` hazır).
-  - Bu çalışma ağacında `npm ci` yapılmış ve `npm test` yeşil olmalı.
-  - Kodlayıcının gerçek isimleri plandakilerden farklıysa aşağıdaki kod parçaları o isimlere uyarlanır.
+**Ortak modül neden reddedildi:**
+- **Astra'nın dosyalarını değiştirmeyi gerektirir.** `bin/pixart.cjs`, `node:fs`, `node:http` ve `node:child_process` modüllerini içe aktarıyor. esbuild CJS paketleyebilse de bu dosyayı tarayıcıya almak için `check/profile` fonksiyonlarının G/Ç içermeyen ayrı bir dosyaya taşınması ve `package.json` `files` listesinin değişmesi gerekir. İkisi de Astra'nın alanı ve aynı satırlarda birleştirme çakışması yaratır.
+- **Uçtan uca yolları sınamaz.** Ortak modül yalnızca fonksiyonları doğrular. Parite testi ise `validate` çıkış kodunu ve Chrome'daki gerçek yükleme işleyicisini de ölçer.
+- **Bedeli:** İki uygulama zamanla birbirinden uzaklaşabilir. Bunu, `npm test` her çalıştığında CLI'a erişilebiliyorsa koşan parite testi yakalar.
+
+**CLI'a erişim sırası (Astra birleşmeden önce de çalışır):**
+1. Çalışma ağacında `bin/pixart.cjs` ve `schemas/profile.schema.json` varsa onlar kullanılır (entegrasyondan sonraki durum).
+2. Yoksa `git show <ref>:bin/pixart.cjs` ve `<ref>:schemas/profile.schema.json` geçici bir klasöre yazılır. `ref` varsayılan olarak `origin/gelistirme/v0.2-astra`; `PIXART_CLI_REF` ile değiştirilebilir.
+3. İkisi de yoksa test, açıklamasıyla birlikte atlanır.
+
+## 3. Astra'ya iletilecek değişiklikler
+
+1. **Bilgi:** Codex'in bulduğu hata atölyedeydi; CLI'ın kararları doğru. CLI kodunda değişiklik gerekmiyor.
+2. **Sözleşme:** `module.exports.profile` senkron ve G/Ç'siz kalmalı. `require` sırasında `main()` çalışmamalı; mevcut `require.main===module` koruması bunu sağlıyor. Parite testi bu iki özelliğe dayanıyor. İmza değişirse Claude tarafına haber verilmeli.
+3. **Önerilen:** `tests/cli.test.cjs` içinde `tests/fixtures/profiller/*.json` üzerinde döngü kurulsun. `validate` çıkış kodu dosya adındaki etiketle eşleşmeli. Şema değişirse aynı commit'te örnek seti de güncellenmeli; örnek seti sözleşmenin tek doğruluk kaynağı.
+4. **Entegrasyon sonrasına öneri:** Uzun vadede tek doğrulayıcı. `check` ve `profile` G/Ç'siz bir dosyaya taşınabilir (ör. `schemas/profil-dogrula.cjs`). Atölye bunu esbuild ile paketler, `profilOku` ona devredilir. Şimdilik yapılmıyor.
+5. **Küçük:** `package.json` `scripts` alanı entegrasyonda birleşecek: bizden `build` ve `test`, Astra'dan `test:cli`.
 
 ---
 
-## Adım A: Üç katmanlı profil ve dört ifade
+## 4. Genel kurallar
+
+- Portre planının (04) kuralları aynen geçerli: commit öncesi gizlilik taraması, LF satır sonu, mevcut sıkışık stil, geriye tarihli commit yok, PR yok.
+- **Git kimliği:** Yeni commit'lerde yazar ve committer `Pixart Project <pixart@example.invalid>` olmalı. Bu, mevcut yerel ayar. Her commit öncesi `git var GIT_AUTHOR_IDENT` ve `git var GIT_COMMITTER_IDENT` ile kontrol edilir. Kodlayıcı ayarı değiştirmez; farklıysa durur ve orkestraya bildirir. Atıf satırı, oturumun sistem hatırlatmasında nasıl isteniyorsa öyle eklenir.
+- **Push:** Her commit'ten sonra açık hedefle: `git push -u origin gelistirme/v0.2-claude`. Diğer dallar birleştirilmez. `rapor/profil-olcumu` dalına ve `olcum/` klasörüne dokunulmaz.
+- **Pixart.html:** Paketlenen kodu değiştiren her commit, yeniden derlenmiş Pixart.html'i de içerir. A0, A2 ve B1'de paketlenen kod değişmez; `git status` Pixart.html'de fark göstermemeli.
+- **Test betiği** (A0'da değişir):
+
+  ```json
+  "test": "node build.cjs && node --test --test-concurrency=1 tests/*.test.mjs"
+  ```
+
+---
+
+## 5. Adımlar
 
 ### A0 · Test yardımcılarını ortak modüle taşı
 
@@ -62,28 +69,18 @@ Ek kurallar:
 
 **(b) Yapılacaklar**
 
-`widget-portresi.test.mjs` içindeki yardımcılar `tests/yardimci.mjs` dosyasına taşınır ve oradan export edilir:
-- `ac`, `portre`, `parcalar`, `analiz`, `benzer`, `durum`, `ekran`, `kaydir`
-- tarayıcı başlatma ve kapatma
-- `denetle`, iki parçaya ayrılır:
+`widget-portresi.test.mjs` içindeki şu öğeler `tests/yardimci.mjs`'e taşınıp export edilir: `kok`, `ADRES`, `S`, `ac`, `kaydir`, `basili`, `portre`, `parcalar`, `analiz`, `benzer`, `durum`, `ekran`, `referans`.
+
+Değişen ve yeni olanlar:
+- `denetle` ikiye ayrılır:
   - `denetlePng(buf,px)`: piksel ve PNG blok kontrolleri.
-  - `denetle(p,px)`: dosya adı kontrolü + `denetlePng`.
-- Yeni: `farkOrani(b1,b2,esik=8)`. Herhangi bir kanalı `esik` değerinden fazla farklı olan piksellerin oranını döndürür.
-- Tarayıcı kancaları modül yüklenince otomatik kurulmayacak. `export function tarayiciKur()` çağrıldığında `before/after` kaydedilir. Tarayıcı kullanmayan birim testleri bu fonksiyonu çağırmaz, böylece Chrome açılmaz.
+  - `denetle(p,px)`: dosya adı + `denetlePng`.
+- `farkOrani(b1,b2,esik=8)` yeni.
+- `ac()` içindeki tarayıcı değişkeni modül düzeyine taşınır ve `export function tarayiciKur(){before(…);after(…)}` eklenir. Tarayıcı açan test dosyaları bunu çağırır; Node birim testleri çağırmaz.
 
-`package.json` test betiği:
+Davranış değişmez. Test betiği yukarıdaki gibi güncellenir.
 
-```json
-"test": "node build.cjs && node --test --test-concurrency=1 tests/*.test.mjs"
-```
-
-- Node 24 glob'u kendisi açar.
-- `--test-concurrency=1` birden çok SwiftShader Chrome'un aynı anda koşmasını önler.
-- Astra'nın `tests/cli.test.cjs` dosyası bu desene uymaz; onun `test:cli` betiği ayrı kalır.
-
-Davranış değişmez.
-
-**(c) Doğrulama:** `npm test`. Geçen test sayısı A0'dan önceki sayıyla aynı olmalı. Pixart.html'de fark olmamalı.
+**(c) Doğrulama:** `npm test`. Geçen test sayısı A0 öncesiyle aynı olmalı; Pixart.html'de fark olmamalı.
 
 **(d) Commit:** `Test yardımcılarını ortak modüle taşı`
 
@@ -91,11 +88,11 @@ Davranış değişmez.
 
 ### A1 · Profil sözleşmesi ve ifade pozları için saf modül
 
-**(a) Dosyalar:** `profil.mjs` (yeni), `viewer.js`, `tests/ornekler/profiller.json` (yeni), `tests/profil.test.mjs` (yeni), `Pixart.html`
+**(a) Dosyalar:** `profil.mjs` (yeni), `viewer.js`, `Pixart.html`, `tests/profil.test.mjs` (yeni, yalnızca Node)
 
 **(b) Yapılacaklar**
 
-`profil.mjs` ne DOM'a ne three'ye bağlı. Viewer, birim testleri ve ileride CLI aynı dosyayı kullanabilir. Uzantının `.mjs` seçilmesinin nedeni: Node'un package.json'a `"type"` eklemeden ESM olarak okuması. esbuild `.mjs` içe aktarımını sorunsuz paketler.
+`profil.mjs` ne DOM'a ne three'ye bağlı. `.mjs` uzantısı Node'un `"type"` alanı olmadan ESM okumasını sağlar; esbuild bunu sorunsuz paketler.
 
 ```js
 // Pixart profil sözleşmesi (v1 düz, v2 katmanlı) ve ifade pozları. DOM ve three kullanmaz.
@@ -105,6 +102,7 @@ export const KIMLIK=['size','JawWidth','NoseDepth','Cheeks','eyes','brows'],IFAD
 // k: göz çarpanı · kas: kaş ofseti (baş-yerel birim) · egim: kaş eğimi (rad, sağ/sol simetrik) · bas: baş rotasyonu [x,y,z] rad
 export const IFADE={sakin:{k:1,kas:0,egim:0,bas:[0,0,0]},neseli:{k:.8,kas:.03,egim:0,bas:[-.03,0,.07]},asi:{k:.72,kas:-.03,egim:.1,bas:[.06,0,-.05]},heyecanli:{k:1.22,kas:.055,egim:0,bas:[-.07,0,0]}}
 const nesne=x=>x!==null&&typeof x==='object'&&!Array.isArray(x),hata=y=>{throw Error('Geçersiz alan: '+y)}
+// Sürüm kuralı: kendi "pixart" anahtarı varsa YALNIZCA 2 kabul edilir; düz v1 alanları olsa bile.
 export function profilOku(x){
  if(!nesne(x))throw Error('Profil nesne olmalı.')
  let kim=x,gor=x,ifade='sakin'
@@ -123,152 +121,214 @@ export function ifadePoz(cfg,ifade){const e=Object.hasOwn(IFADE,ifade)?IFADE[ifa
  return {goz:sinir(cfg.eyes*e.k,0,120),kas:sinir(cfg.brows*.0015+e.kas,-.09,.15),egim:e.egim,bas:e.bas}}
 ```
 
-Tasarım notları:
-- **Fonksiyonlar saftır.** Hiçbiri girdi nesnesine yazmaz. Bu, "ifade kimliği değiştirmez" kuralını yapısal olarak garanti eder.
-- **`sakin` eski görünümle aynıdır.** `sakin` için `goz===cfg.eyes` ve `kas===cfg.brows*.0015` (−0,075…0,09 aralığı, sınırın içinde) ve baş rotasyonu 0. Yani eski nötr pozun aynısı, dolayısıyla portre referans testleri değişmez.
-- **Prototip anahtarları güvenli.** `Object.hasOwn` sayesinde `"constructor"` gibi bir ifade adı NaN üretemez.
-- **Alan sırası sabit.** `cfg` sırası viewer'daki gibi: hat, beard, size, …, clay. `profilYaz` anahtarları sabit sırayla yazar; kaydet→yükle→kaydet döngüsünde dosya metni birebir aynı çıkar.
-- **Kaş sınırı.** −0,09…0,15 aralığı, aşırı değerlerde kaşın gözün ve saçın içine girmesini sınırlar.
+Uygulama kuralları:
+- **Alanlar yalnızca doğrudan okunur.** `Object.assign`, spread ya da kopyalama kullanılmaz. Örneğin `Object.assign({},x)`, JSON'daki `"__proto__"` anahtarını gerçek prototipe çevirip eksik alanı kalıtımla "dolu" gösterebilir.
+- **Fonksiyonlar saftır,** girdi nesnesine yazmaz.
+- **`sakin` eski formülle birebir aynı.** Böylece portre referans testleri değişmez.
 
-viewer.js'te yalnızca şu değişir: 17–18. satırlardaki yerel `const parameters=[…]` silinir ve en üste eklenir:
+viewer.js'te 17–18. satırlardaki yerel `parameters` silinir ve en üste `import {parameters} from './profil.mjs'` eklenir. Davranış aynı kalır.
 
-```js
-import {parameters} from './profil.mjs'
-```
+**`tests/profil.test.mjs`** (Node):
+- **Ret vakaları:** düz v1 + `pixart` 3, 1, null, `"2"`; düz v1 + `pixart:2` (kimlik yok). Hepsi reddedilmeli.
+- **Kabul vakaları:** düz v1 geçerli; tam v2 geçerli.
+- **Gidiş-dönüş:** `profilYaz` → `profilOku` → `profilYaz` aynı metni vermeli.
+- **Uç değer taraması:** 4 ifade × eyes {0, 1, 81, 120} × brows {−50, 0, 60}. Çıktılar sonlu; `goz∈[0,120]`, `kas∈[−.09,.15]`. `sakin` eski formülle birebir aynı.
+- **100 çağrı:** `cfg` `Object.freeze` ile dondurulur, `ifadePoz` 100 kez çağrılır. Hata atılmamalı, `cfg` deepEqual kalmalı.
+- **Girdi değişmez:** `profilOku` çağrısından sonra girdi kendi `structuredClone` kopyasıyla aynı.
 
-Davranış aynı kalır. Paketlenen kod değiştiği için Pixart.html yeniden derlenir.
-
-**`tests/ornekler/profiller.json`**
-
-Biçim: `[{"ad","gecerli","ham", "beklenen"?}]`. `ham` ham JSON metnidir; böylece bozuk JSON ve BOM'lu dosya da aynı listede temsil edilir. Yalnızca varsayılan ve sentetik değerler kullanılır.
-
-Geçerli örnekler:
-
-| Ad | İçerik |
-|---|---|
-| v1-varsayilan | Varsayılan 9 alan |
-| v1-uclar | size 85, JawWidth −75, NoseDepth 65, Cheeks −75, eyes 0, brows 60, clay 100, hat true, beard false |
-| v1-ek-anahtar | v1 + bilinmeyen anahtar |
-| v1-bom | `"\ufeff{…}"` |
-| v2-tam | ifade asi; üst düzeyde ve `kimlik` içinde bilinmeyen anahtar |
-| v2-uclar | size 114, eyes 120, brows −50, ifade heyecanli |
-
-Geçersiz örnekler:
-
-| Ad | Neden geçersiz |
-|---|---|
-| bozuk | `{"size":` |
-| dizi | `[]` |
-| null | `null` |
-| v1-eksik | clay yok |
-| v1-tip | size `"94"` |
-| v1-ondalik | eyes 80.5 |
-| v1-aralik | eyes 121 |
-| v1-hat-tip | hat `"false"` |
-| v1-pixart-null | v1 + `"pixart":null` |
-| v2-surum-1 | pixart 1 |
-| v2-surum-3 | pixart 3 |
-| v2-surum-metin | pixart `"2"` |
-| v2-durum-eksik | durum yok |
-| v2-ifade-gecersiz | ifade `"kizgin"` |
-| v2-ifade-prototip | ifade `"constructor"` |
-| v2-kimlik-dizi | kimlik `[]` |
-| v2-gorunum-eksik-clay | gorunum'da clay yok |
-
-**`tests/profil.test.mjs`** (yalnızca Node, tarayıcı açmaz)
-
-1. Her örnek için `profilOku(JSON.parse(ham.replace(/^\uFEFF/,'')))` sonucu `gecerli` ile uyuşmalı. JSON ayrıştırma hatası da "geçersiz" sayılır. Geçerli örneklerde sonuç `beklenen` ile deepEqual olmalı.
-2. Geçerli her örnekte `JSON.stringify(profilYaz(...))` iki tur sonunda aynı metni vermeli.
-3. v1'den v2'ye dönüşümde `durum.ifade==='sakin'` olmalı ve 9 değer korunmalı.
-4. Uç değer taraması: `IFADELER` × eyes {0, 1, 81, 120} × brows {−50, 0, 60}. Tüm çıktılar `Number.isFinite`, `goz∈[0,120]`, `kas∈[−.09,.15]`. `sakin` için goz, kas ve bas tam olarak eski formüle eşit.
-5. 100 geçiş: `cfg` `Object.freeze` ile dondurulur. 100 kez `ifadePoz` çağrılır. Hata atılmamalı ve `cfg` deepEqual kalmalı.
-6. `profilOku` girdiyi değiştirmemeli: girdinin `structuredClone`'u ile karşılaştırılır.
-7. **Koşullu çapraz test:** `bin/pixart.cjs` varsa (Astra'nın dalı birleştikten sonra) `createRequire(import.meta.url)` ile `profile` yüklenir. Bütün örneklerde iki doğrulayıcının kabul/ret kararı aynı olmalı. Dosya yoksa test `{skip:'CLI bu dalda yok'}` olur.
-
-**(c) Doğrulama:**
-
-```bash
-node --test tests/profil.test.mjs   # birkaç saniye, tarayıcısız
-npm test
-```
+**(c) Doğrulama:** `node --test tests/profil.test.mjs` ve `npm test`.
 
 **(d) Commit:** `Profil sözleşmesi ve ifade pozları için saf modül ekle`
 
 ---
 
-### A2 · Profil v2: kaydet, yükle, gömülü profil
+### A2 · Profil örnek seti ve CLI ile parite testi
 
-**(a) Dosyalar:** `viewer.js`, `Pixart.html`, `tests/ifade.test.mjs` (yeni, tarayıcılı), `tests/widget-portresi.test.mjs`
+**(a) Dosyalar:** `tests/fixtures/uret-profiller.mjs` (yeni), `tests/fixtures/profiller/*.json` (136 dosya, üretilmiş), `tests/fixtures/profiller/README.md` (yeni), `tests/profil-parite.test.mjs` (yeni, yalnızca Node)
 
-**(b) Yapılacaklar**
+**(b) Ad kuralı:** `^(v1|v2|x)-(kabul|ret)-[a-z0-9-]+\.json$`
+- İlk parça sürüm: v1, v2 ya da sürümsüz/bozuk için x.
+- İkinci parça beklenen karar.
+- Dosya içeriği ham bayttır: BOM'lu, boş ve bozuk dosyalar da dahil.
+- README'de bu kural ve sözleşmenin özeti 3–5 satırla yazılır.
 
-İçe aktarma genişler:
+**Üretici `uret-profiller.mjs`.** Codex'in `olcum/profil.cjs` içindeki 98 vakayı aynı mantıkla üretir. Undefined değerler `JSON.stringify` tarafından düşürülür; "eksik alan" vakaları bu yüzden kendiliğinden oluşur.
 
 ```js
-import {parameters,IFADELER,profilOku,profilYaz,ifadePoz} from './profil.mjs'
+// Profil örnek setini üretir: node tests/fixtures/uret-profiller.mjs
+import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url'
+const K={size:94,JawWidth:0,NoseDepth:0,Cheeks:0,eyes:81,brows:0},G={clay:52,hat:false,beard:true}
+const ARALIK=[['size',85,114],['JawWidth',-75,75],['NoseDepth',-65,65],['Cheeks',-75,75],['eyes',0,120],['brows',-50,60],['clay',0,100]]
+const j=JSON.stringify
+const v1=(p={},ek={})=>({...K,...G,...p,...ek})
+const v2=(p={},ek={},ifade='sakin')=>{const x={pixart:2,kimlik:{...K},gorunum:{...G},durum:{ifade}};for(const [k,v] of Object.entries(p))(k in K?x.kimlik:x.gorunum)[k]=v;return {...x,...ek}}
+export function vakalar(){const o=[],e=(ad,ham)=>o.push({ad,ham}),D=j(v1())
+ for(const [s,f] of [['v1',v1],['v2',v2]]){                       // Codex'in 47+47 vakası
+  e(s+'-kabul-normal',j(f()));e(s+'-kabul-ek-alan',j(f({},{ek:12})))
+  for(const [k,a,b] of ARALIK){const n=s+'-%-'+k.toLowerCase()+'-',r=(t,v)=>e(n.replace('%',t)+v[0],j(f({[k]:v[1]})))
+   r('kabul',['min',a]);r('kabul',['max',b]);r('ret',['min-alti',a-1]);r('ret',['max-ustu',b+1]);r('ret',['ondalik',a+.5]);r('ret',['eksik',undefined])}
+  e(s+'-ret-hat-sayi',j(f({hat:1})));e(s+'-ret-beard-sayi',j(f({beard:1})));e(s+'-ret-surum-3',j(f({},{pixart:3})))}
+ for(const i of ['neseli','asi','heyecanli'])e('v2-kabul-ifade-'+i,j(v2({},{},i)));e('v2-ret-ifade-yanlis',j(v2({},{},'yanlis')))
+ // v1 ekleri (19)
+ for(const [t,v] of [['1',1],['2-duz',2],['null',null],['metin','2']])e('v1-ret-surum-'+t,j(v1({},{pixart:v})))
+ e('v1-kabul-ondalik-sifir',D.replace('"size":94','"size":94.0'));e('v1-kabul-us-gosterim',D.replace('"size":94','"size":1e2'))
+ e('v1-ret-sonsuz',D.replace('"size":94','"size":1e999'));e('v1-kabul-eksi-sifir',D.replace('"JawWidth":0','"JawWidth":-0'))
+ e('v1-ret-sayi-metin',j(v1({size:'94'})));e('v1-ret-hat-metin',j(v1({hat:'false'})));e('v1-ret-hat-sifir',j(v1({hat:0})));e('v1-ret-beard-null',j(v1({beard:null})))
+ e('v1-kabul-proto-anahtar','{"__proto__":{"pixart":3,"size":200},'+D.slice(1))      // ham metin: JS nesnesiyle yazılamaz
+ e('v1-ret-proto-eksik','{"__proto__":{"size":94},'+j(v1({size:undefined})).slice(1))
+ e('v1-kabul-constructor-anahtar',j(v1({},{constructor:1})));e('v1-ret-eksik-ve-ek',j(v1({eyes:undefined},{eye:81})))
+ e('v1-kabul-yinelenen-anahtar','{"size":200,'+D.slice(1));e('v1-kabul-bom','\uFEFF'+D)
+ e('v1-ret-ic-ice-surumsuz',j({kimlik:K,gorunum:G,durum:{ifade:'sakin'}}))
+ // v2 ekleri (13)
+ for(const [t,v] of [['1',1],['metin','2'],['null',null]])e('v2-ret-surum-'+t,j(v2({},{pixart:v})))
+ e('v2-ret-kimlik-dizi',j(v2({},{kimlik:[]})));e('v2-ret-gorunum-null',j(v2({},{gorunum:null})))
+ e('v2-ret-durum-eksik',j(v2({},{durum:undefined})));e('v2-ret-durum-dizi',j(v2({},{durum:[]})))
+ e('v2-ret-ifade-constructor',j(v2({},{},'constructor')));e('v2-ret-ifade-buyuk-harf',j(v2({},{},'Sakin')));e('v2-ret-ifade-eksik',j(v2({},{durum:{}})))
+ {const x=v2();x.kimlik.ek=1;x.gorunum.ek=1;x.durum.ek=1;e('v2-kabul-ic-ek-alan',j(x))}
+ e('v2-kabul-duz-alanlar-da-var',j({...v1({size:114,hat:true}),...v2()}));e('v2-kabul-bom','\uFEFF'+j(v2()))
+ // sürümsüz / bozuk (6)
+ for(const [t,h] of [['bozuk','{"size":'],['bos',''],['dizi','[]'],['null','null'],['sayi','94'],['metin','"pixart"']])e('x-ret-'+t,h)
+ return o}
+if(process.argv[1]===fileURLToPath(import.meta.url)){const d=path.join(path.dirname(fileURLToPath(import.meta.url)),'profiller')
+ fs.mkdirSync(d,{recursive:true});for(const f of fs.readdirSync(d))if(f.endsWith('.json'))fs.rmSync(path.join(d,f))
+ for(const {ad,ham} of vakalar())fs.writeFileSync(path.join(d,ad+'.json'),ham,'utf8');console.log(vakalar().length+' örnek yazıldı')}
 ```
 
-1. `let cfg=…` satırının yanına `let ifade='sakin'` eklenir. İfade `cfg`'de **tutulmaz**.
+Notlar:
+- `v2-kabul-duz-alanlar-da-var` ayırt edici bir vaka. Üst düzeyde size 114 ve bere açık var, ama v2 yolu iç içe değerleri (94, bere kapalı) kullanmalı.
+- `v1-kabul-proto-anahtar` ve `v1-ret-proto-eksik`, alanları kopyalayan hatalı uygulamaları yakalar.
+- `.gitattributes` `eol=lf` ayarı tek satırlık JSON'a ve BOM'a dokunmaz.
+
+**`tests/profil-parite.test.mjs`** (Node, tarayıcı açmaz):
+1. **Set denetimi:** Klasördeki `.json` adları ile `vakalar()` adları aynı küme olmalı ve içerikler bayt bayt eşleşmeli. Her ad kurala uymalı. Sayılar en az: v1 ≥ 47, v2 ≥ 51. Hedef: 66 / 64 / 6.
+2. **Saf doğrulayıcı:** Her dosya için `profilOku(JSON.parse(ham.replace(/^\uFEFF/,'')))` başarısı etiketle aynı olmalı. JSON ayrıştırma hatası "ret" sayılır.
+3. **REG-1 (saf):** `v1-ret-surum-3` ve `v1-ret-surum-2-duz` reddedilmeli.
+4. **CLI fonksiyon paritesi** (CLI yoksa test atlanır):
+   - `createRequire(import.meta.url)(cli).profile` yüklenir.
+   - Karar etiketle ve `profilOku` ile aynı olmalı.
+   - Kabul edilenlerde değerler de aynı olmalı. CLI çıktısı şöyle eşlenir: `Object.hasOwn(o,'pixart') ? {cfg:{...o.kimlik,...o.gorunum}, ifade:o.durum.ifade} : {cfg:{...o}, ifade:'sakin'}`. Sonra `assert.deepStrictEqual`.
+5. **CLI komut paritesi:** Her dosya için `spawnSync(process.execPath,[cli,'validate',dosya])` çalıştırılır. Kabulde `status===0`, retlerde `status!==0` olmalı.
+6. **Özet:** `t.diagnostic` ile sürüm × beklenen tablosu yazdırılır: örnek sayısı, saf doğrulayıcı doğru, CLI doğru. Orkestranın ölçüm kaydı için.
+
+CLI bulucu:
+
+```js
+function cliBul(){const y=path.join(kok,'bin','pixart.cjs')
+ if(fs.existsSync(y)&&fs.existsSync(path.join(kok,'schemas','profile.schema.json')))return {yol:y,kaynak:'çalışma ağacı'}
+ const ref=process.env.PIXART_CLI_REF||'origin/gelistirme/v0.2-astra'
+ try{const t=fs.mkdtempSync(path.join(os.tmpdir(),'pixart-cli-'))
+  for(const f of ['bin/pixart.cjs','schemas/profile.schema.json']){const d=path.join(t,f);fs.mkdirSync(path.dirname(d),{recursive:true});fs.writeFileSync(d,execFileSync('git',['show',ref+':'+f],{cwd:kok}))}
+  return {yol:path.join(t,'bin','pixart.cjs'),kaynak:ref,tmp:t}}catch{return null}}
+```
+
+Geçici klasör `after()` içinde silinir. Bulunan kaynak (`kaynak`) diagnostic çıktısına yazılır.
+
+**(c) Doğrulama:**
+
+```bash
+node tests/fixtures/uret-profiller.mjs   # 136 örnek yazıldı
+git fetch origin                         # okuma; CLI dalını yerelde günceller
+node --test tests/profil-parite.test.mjs # CLI bulunursa tüm testler geçmeli, atlanan olmamalı
+npm test
+```
+
+Pixart.html'de fark olmamalı. Gizlilik taraması: örnekler yalnızca sentetik değer içeriyor.
+
+**(d) Commit:** `Profil örnek setini ve CLI ile parite testini ekle`
+
+---
+
+### A3 · Profil v2: kaydet, sürüm kuralıyla yükle, gömülü profil (Codex bulgusunun düzeltmesi)
+
+**(a) Dosyalar:** `viewer.js`, `Pixart.html`, `tests/profil-yukle.test.mjs` (yeni, tarayıcılı), `tests/widget-portresi.test.mjs` (T2)
+
+**(b) viewer.js**
+
+1. İçe aktarma: `import {parameters,IFADELER,profilOku,profilYaz,ifadePoz} from './profil.mjs'`. `let cfg=…` satırının yanına `let ifade='sakin'` eklenir; ifade `cfg`'de tutulmaz.
 2. Kaydet:
 
    ```js
    $('#save').onclick=()=>indir(new Blob([JSON.stringify(profilYaz(cfg,ifade),null,2)]),'pixart.json')
    ```
 
-3. Yükle. Doğrulama hiçbir değişiklik yapılmadan önce tamamlanır, böylece hata durumunda karakter aynen korunur:
+3. Yükle. İşleyici `onchange` özelliği olarak kalır; Codex'in betiği de bunu kullanıyor. Önce tam doğrulama yapılır, sonra değer atanır:
 
    ```js
    $('#load').onchange=async e=>{try{const p=profilOku(JSON.parse((await e.target.files[0].text()).replace(/^\uFEFF/,'')));Object.assign(cfg,p.cfg);ifade=p.ifade;update()}catch{alert('Geçerli bir Pixart profili seçin.')}e.target.value=''}
    ```
 
-4. GLTF geri çağrısında `if(window.pixartProfile)Object.assign(cfg,window.pixartProfile)` satırı şununla değişir:
+   Hata durumunda `cfg`, `ifade`, sahne ve kamera hiç değişmez.
+4. GLTF geri çağrısı:
 
    ```js
    if(window.pixartProfile)try{const p=profilOku(window.pixartProfile);Object.assign(cfg,p.cfg);ifade=p.ifade}catch(e){console.warn('Pixart: gömülü profil geçersiz, varsayılan karakter açıldı.',e.message)}
    ```
 
-   - Notebook'un ürettiği Profil.html v1 yazdığı için çalışmaya devam eder. Notebook zaten 9 tam sayı ve mantıksal alan üretiyor.
-   - CLI'nin v2 enjeksiyonu da çalışır.
-   - template'teki `window.pixartProfile=null;` işaretine dokunulmaz.
-5. `$('#reset')` içine `ifade='sakin';` eklenir.
-6. `window.pixartDurum` çıktısına `ifade` alanı eklenir.
-7. Bu adımda ifadenin henüz görsel etkisi yok; yalnızca profil katmanında taşınıyor.
-8. **Karar:** v1 yüklenince ifade `sakin` olur. Gerekçe: aynı dosya her yüklendiğinde aynı görüntü çıksın.
+   - `<script>window.pixartProfile=null;</script>` işaretine dokunulmaz. Notebook ve Astra'nın `inject()` fonksiyonu bunu kullanıyor.
+5. `$('#reset')` içine `ifade='sakin';` eklenir. `window.pixartDurum` çıktısına `ifade` alanı eklenir.
+6. **Karar:** v1 yüklenince ifade `sakin` olur.
 
-Test değişiklikleri:
-- **T2 güncellenir** (portre planındaki test). Kaydedilen JSON artık şu olmalı:
+**(b) Test değişiklikleri**
+
+- **T2 güncellenir:** Kaydedilen JSON artık şu olmalı:
 
   ```json
   {"pixart":2,"kimlik":{"size":114,"JawWidth":0,"NoseDepth":0,"Cheeks":0,"eyes":40,"brows":0},"gorunum":{"clay":52,"hat":true,"beard":false},"durum":{"ifade":"sakin"}}
   ```
 
-- **`ifade.test.mjs`** (`tarayiciKur()` çağırır):
-  - **A-yük-1, kaydet→yükle→kaydet:** Sürgülerle varsayılan dışı değerler kur → kaydet (metin1) → `#reset` → `setInputFiles` ile metin1'i yükle → kaydet (metin2). Beklenen: `metin1===metin2`.
-  - **A-yük-2, v1 dosyası:** `v1-uclar` yüklenince `durum.cfg` 9 değeri birebir taşımalı ve `ifade==='sakin'` olmalı. Aynı değerler sürgülerle kurulunca alınan `ekran()` ile yüklemeden sonra alınan `ekran()` eşit olmalı (görsel kayıp yok).
-  - **A-yük-3, ret:** Her geçersiz örnek yüklenir.
-    - Uyarı metni "Geçerli bir Pixart profili seçin." olmalı (`page.once('dialog')`).
-    - `durum` ve `ekran` önceki değerle aynı kalmalı.
-    - Konsolda hata olmamalı.
-  - **A-yük-4, gömülü profil:**
-    1. Pixart.html okunur. `window.pixartProfile=null;` metni `window.pixartProfile=<JSON, '<' → \u003c>;` ile değiştirilir.
-    2. Sonuç `fs.mkdtempSync(path.join(os.tmpdir(),'pixart-'))` altına yazılıp file:// ile açılır.
-    3. v2-tam açılınca `cfg` doğru ve `ifade==='asi'` olmalı. v1 de doğru açılmalı.
-    4. Geçersiz profilde varsayılan karakter açılmalı; konsolda `error` olmamalı, `warning` olabilir.
-    5. Geçici klasör `fs.rmSync(...,{recursive:true,force:true})` ile silinir.
+- **`tests/profil-yukle.test.mjs`** (`tarayiciKur()` çağırır):
+  - **REG-1 (zorunlu): düz v1 + `pixart:3` reddedilir, değiştirilmiş ayarlar korunur.**
+    1. `v2-kabul-ifade-asi.json` `setInputFiles` ile yüklenir; ifade `asi` olur.
+    2. `kaydir size 114` ve `#hat` tıklanır.
+    3. Önceki durum alınır: `d0=JSON.stringify(await durum(page))`, `e0=await ekran(page)`. Kaydet ile indirilen dosya `k0` olarak okunur.
+    4. `v1-ret-surum-3.json` yüklenir. `page.once('dialog')` mesajı "Geçerli bir Pixart profili seçin." olmalı.
+    5. Beklenen: `d1===d0`, `e1===e0`, `k1.equals(k0)` (bayt eşitliği). `#size` değeri `'114'`, `#hat[aria-pressed]` `'true'`. Konsol hatası yok.
+  - **Y-PAR (bütün set, gerçek `#load` üzerinden).** Aynı değiştirilmiş başlangıç durumunda, sayfa içinde Codex'in yöntemiyle çalışır. Önce **tüm ret vakaları**, sonra kabul vakaları; böylece her ret, değiştirilmiş ayarlar üzerinde sınanır.
 
-**(c) Doğrulama:** `npm test`, ardından gizlilik taraması.
+    ```js
+    const sonuc=await page.evaluate(async vs=>{const input=document.querySelector('#load'),out=[]
+     for(const v of vs){let uyari=null;window.alert=m=>{uyari=String(m)}
+      const once=JSON.stringify(window.pixartDurum()),eOnce=v.ret?document.querySelector('main canvas').toDataURL():null
+      const dt=new DataTransfer();dt.items.add(new File([new Uint8Array(v.bayt)],'p.json',{type:'application/json'}));input.files=dt.files
+      await input.onchange({target:input})
+      const sonra=window.pixartDurum()
+      out.push({ad:v.ad,uyari,ayni:JSON.stringify(sonra)===once,ekranAyni:v.ret?document.querySelector('main canvas').toDataURL()===eOnce:null,v2:JSON.stringify({cfg:sonra.cfg,ifade:sonra.ifade})})}
+     return out},vakalar.map(v=>({ad:v.ad,ret:!v.kabul,bayt:[...fs.readFileSync(v.yol)]})))
+    ```
 
-**(d) Commit:** `Profili üç katmanlı v2 biçiminde kaydet, v1 ve v2 profilleri yükle`
+    Beklenen:
+    - Retlerde `uyari` dolu, `ayni` ve `ekranAyni` true.
+    - Kabullerde `uyari===null` ve `JSON.stringify(profilYaz(sonra.cfg,sonra.ifade))===JSON.stringify(profilYaz(...profilOku(ham)))`. JSON metniyle karşılaştırılıyor çünkü `-0` değerleri Playwright serileştirmesinde farklı görünebilir.
+    - `t.diagnostic` özet tablosu yazdırılır. Hedef: v1 66/66, v2 64/64, x 6/6.
+  - **Y1, kaydet→yükle→kaydet:** Varsayılan dışı değerlerle `metin1===metin2` olmalı.
+  - **Y2, v1 dosyası:** `v1-kabul-size-min` yüklenince oluşan `ekran()`, aynı değerler sürgüyle kurulunca oluşan `ekran()` ile aynı olmalı (görsel kayıp yok).
+  - **Y3, gömülü profil:** Pixart.html okunur; `window.pixartProfile=null;` yerine `window.pixartProfile=<JSON, '<' → \u003c>;` yazılır. Sonuç `os.tmpdir()` altında `mkdtemp` ile açılan bir klasöre kaydedilip file:// ile açılır.
+    - v2 asi ve v1 doğru açılmalı.
+    - `v1-ret-surum-3` içeriği gömülünce varsayılan karakter açılmalı; konsolda `error` olmamalı, `warning` olabilir.
+    - Geçici klasör silinir.
+
+**(c) Doğrulama:**
+
+```bash
+npm test
+PIXART_TARAYICI=msedge npm test
+```
+
+İsteğe bağlı bağımsız teyit: `rapor/profil-olcumu` dalındaki Codex betiği (o dala dokunmadan, ayrı bir worktree ya da dosyanın geçici kopyasıyla) `node profil.cjs 6454798 <A3 commit>`. Beklenen 16/16, 31/31, 19/19, 32/32.
+
+Commit'ten sonra **commit kimliği orkestraya bildirilir**; koordinasyon dosyasına orkestra yazar. Gizlilik taraması yapılır.
+
+**(d) Commit:** `Profili v2 biçiminde kaydet, sürüm kuralıyla v1 ve v2 profilleri yükle`
 
 ---
 
-### A3 · Ortak üretim yolu (Astra: "tek portre, paket ve CLI aynı yolu kullansın")
+### A4 · Ortak üretim yolu (tek portre, paket ve ileride CLI aynı yolu kullanır)
 
-**(a) Dosyalar:** `viewer.js`, `Pixart.html`, `tests/widget-portresi.test.mjs` (yalnızca gerekirse)
+**(a) Dosyalar:** `viewer.js`, `Pixart.html`
 
 **(b) Yapılacaklar**
 
-4. adımda yazılan `portrait()` gövdesi şu yapıya taşınır. `bust()`, `CUT`, `MARGIN`, `pcam`, `indir` ve düğme işleyicileri aynen kalır.
+Mevcut `portrait(px)` gövdesi aşağıdakiyle değiştirilir. `bust()`, `CUT`, `MARGIN`, `pcam`, `indir` ve `[data-px]` işleyicileri aynen kalır.
 
 ```js
 function pozla(P,bl=blink){find('Head').rotation.set(...P.bas);for(let i of [1,-1]){find('Eye'+i).scale.y=Math.max(.055,P.goz/100*bl);const b=find('Brow'+i);b.position.y=P.kas;b.rotation.z=i*P.egim}}
@@ -292,22 +352,21 @@ function portrait(px,f='sakin'){return png(cek(px,[f])[0])}
 ```
 
 Neden böyle:
-- **Kadraj her ifadede aynı.** Kadraj yalnızca kimlik ve görünüme bağlı. Dört ifade aynı kamerayla çekiliyor, böylece paket görselleri üst üste oturuyor.
-- **Eğik baş kırpılmaz.** Baş rotasyonları en fazla 0,07 rad. Hesabıma göre saç ve bere tepesinin y değeri değişmiyor; kulaklarda yatay kayma yaklaşık 1 piksel. %8 boşluk ve %4 bant kontrolü bu payı karşılıyor.
-- **Kaşlar da kaydedilip geri yükleniyor.** Paket, seçili olandan farklı ifadeleri çizdiği için bu gerekli.
-- **`sakin` eski nötr pozla aynı.** Mevcut portre testleri ve `referans` görüntüsü değişmeden geçmeli.
+- Kadraj yalnızca kimlik ve görünüme bağlı. Dört ifade aynı kamerayla çekiliyor.
+- Baş rotasyonları en fazla 0,07 rad. Hesabıma göre saç ve bere tepesi yükselmiyor; kulaklarda yatay kayma yaklaşık 1 piksel. %8 boşluk ve %4 bant kontrolü bunu karşılıyor.
+- `sakin` eski nötr pozla aynı.
 
-**(c) Doğrulama:** `npm test`; portre testlerinin hepsi değişmeden yeşil olmalı. Pixart.html yeniden derlenir.
+**(c) Doğrulama:** `npm test`. Portre testleri ve `referans` görüntüsü değişmeden geçmeli. Pixart.html yeniden derlenir.
 
 **(d) Commit:** `Portre üretimini ifade destekli ortak çekim yoluna taşı`
 
 ---
 
-### A4 · Kimliği koruyan dört ifade ve ifade seçimi
+### A5 · Kimliği koruyan dört ifade ve ifade seçimi
 
-**(a) Dosyalar:** `viewer.js`, `template.html`, `Pixart.html`, `tests/ifade.test.mjs`, `tests/widget-portresi.test.mjs` (T3)
+**(a) Dosyalar:** `viewer.js`, `template.html`, `Pixart.html`, `tests/ifade.test.mjs` (yeni, tarayıcılı), `tests/widget-portresi.test.mjs` (T3)
 
-**(b) viewer.js değişiklikleri**
+**(b) viewer.js**
 
 1. `let poz=null` eklenir.
 2. `update()`:
@@ -317,29 +376,22 @@ Neden böyle:
      for(const b of document.querySelectorAll('[data-ifade]'))b.setAttribute('aria-pressed',b.dataset.ifade===ifade)
      ```
 
-   - Eski göz/kaş döngüsü (`Eye…scale.y=…cfg.eyes…`, `Brow…position.y=cfg.brows*.0015`) silinir. Yerine:
-
-     ```js
-     poz=ifadePoz(cfg,ifade);pozla(poz)
-     ```
-
-     Baş rotasyonu her `update()` çağrısında temel poza ayarlanır. Animasyon açıksa bir sonraki karede (en fazla 42 ms) üzerine yazar.
-3. `animate(t)` içinde göz satırı ve `rotation.set` satırı şöyle değişir:
+   - Eski göz/kaş döngüsü silinir; yerine `poz=ifadePoz(cfg,ifade);pozla(poz)` gelir.
+3. `animate(t)`:
 
    ```js
    blink=Math.min(1,Math.abs(v-.54)*40);pozla(poz)
    find('Head').rotation.set(poz.bas[0]+.019*Math.sin(t*.002),poz.bas[1]+.105*Math.sin(t*.0011),poz.bas[2]+.044*Math.sin(t*.0017))
    ```
 
-   Göz kırpma ifadenin göz açıklığına oranlı çalışır; baş salınımı ifadenin temel eğiminin üzerine eklenir.
-4. `#play` işleyicisinden `find('Head').rotation.set(0,0,0)` silinir. Hemen ardından gelen `update()` temel pozu kurar. Yan etki olarak, model yüklenmeden Canlandır'a basınca oluşan eski hata da giderilir.
+4. `#play` işleyicisinden `find('Head').rotation.set(0,0,0)` silinir. Hemen ardından gelen `update()` temel pozu kurar. Model yüklenmeden Canlandır'a basınca oluşan hata da böylece giderilir.
 5. İfade düğmeleri:
 
    ```js
    for(const b of document.querySelectorAll('[data-ifade]'))b.onclick=()=>{ifade=b.dataset.ifade;update()}
    ```
 
-6. `portrait(px,f=ifade)`: tek portre artık seçili ifadeyle çekilir.
+6. `portrait(px,f=ifade)`: tek portre seçili ifadeyle çekilir.
 7. `window.pixartDurum` çıktısına eklenir:
 
    ```js
@@ -349,44 +401,39 @@ Neden böyle:
 
 **(b) template.html**
 
-`<button id=play …>Canlandır</button>` ile `<div id=sliders>` arasına:
+`#play` düğmesi ile `#sliders` arasına:
 
 ```html
 <div class=ifade role=group aria-label="İfade"><span>İfade</span><button data-ifade=sakin aria-pressed=true>Sakin</button><button data-ifade=neseli aria-pressed=false>Neşeli</button><button data-ifade=asi aria-pressed=false>Asi</button><button data-ifade=heyecanli aria-pressed=false>Heyecanlı</button></div>
 ```
 
-CSS'te mevcut `.portre` kuralları birleştirilir:
+CSS'te `.portre` kuralları birleştirilir:
 - `.ifade,.portre{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:16px}`
 - `.ifade span,.portre span{flex-basis:100%;font-size:13px;color:#6b5340}`
 
-Seçili düğme mevcut `button[aria-pressed=true]` stiliyle koyu görünür. WebGL yoksa çalışan `noWebGL()` `aside button` seçicisiyle bu düğmeleri de devre dışı bırakır. "MODEL" ve "JSFILE" kelimeleri kullanılmaz.
+"MODEL" ve "JSFILE" kelimeleri kullanılmaz.
 
 **(b) Testler**
 
-- **T3 güncellenir:** `[data-ifade]` düğmeleri disabled olmalı.
-- **`ifade.test.mjs` eklemeleri:**
-  - **A-ifd-1, UI:** 4 düğme var, varsayılan `sakin` basılı. Her tıklamada yalnızca o düğme `aria-pressed=true` olmalı. `durum.ifade` güncellenmeli, `durum.cfg` değişmemeli.
-  - **A-ifd-2, 100 geçiş:**
-    1. Başlangıçta `d0=durum`, `e0=ekran` ve kaydedilen JSON alınır.
-    2. Sayfa içinde dört ifade 25 tur sırayla tıklanır, en sonda `sakin` tıklanır.
-    3. Beklenen:
-       - `durum.cfg` deepEqual d0.cfg
-       - `goz`, `kas`, `bas` birebir d0 ile aynı
-       - `ekran()===e0`
-       - kaydedilen JSON'un `kimlik` ve `gorunum` kısmı başlangıçtakiyle aynı
-  - **A-ifd-3, uç değerler:** İki kombinasyon (size 85, eyes 0, brows −50) ve (size 114, eyes 120, brows 60) × 4 ifade.
-    - Beklenen: `durum.sonlu===true`; `goz`, `kas`, `bas` sonlu sayılar.
-    - Her kombinasyonun 512 portresi `denetlePng` kontrolünden geçmeli (8 portre).
-  - **A-ifd-4, animasyon:** Neşeli seçilir, `#play` basılır. 300 ms boyunca 10 örnek alınır.
-    - Her örnekte göz ölçeği ≤ `max(.055, ifadePoz.goz/100)` olmalı (1e−9 toleransla).
-    - Her örnekte `|bas[2]−0.07| ≤ .044+1e−9`.
-    - `#play` tekrar basılınca `bas` tam olarak `[-.03,0,.07]` olmalı.
-  - **A-ifd-5, seçili ifadeyle portre:** Neşeli seçili. 512 portre `denetlePng` kontrolünden geçmeli ve sakin referansıyla `farkOrani≥.005` olmalı. Portreden önce ve sonra `durum` deepEqual olmalı; ifade hâlâ `neseli`.
-  - **A-ifd-6, sıfırla:** asi + play + "Yüzü incele" açıkken `#reset` basılır. Beklenen: `ifade==='sakin'`, `oynuyor===false`, `odak===false`.
-- **Görsel kontrol:** `PIXART_KANIT=1` ile dört portre geçici klasöre yazılır ve Read aracıyla bir kez gözle bakılır.
-  - Asi'de kaş baş merkezi etrafında döndüğü için içe kayıyor. Kaş deriye gömülüyor görünürse `egim` 0,06'ya düşürülür.
-  - Neşeli göz kısma etkisi uykulu görünürse `k` 0,85 yapılır.
-  - Değişiklik olursa A1'deki birim testleri de güncellenir.
+- **T3:** `[data-ifade]` düğmeleri disabled olmalı.
+- **`ifade.test.mjs`:**
+  - **I1:** Tek basılı düğme; her tıklamada `cfg` sabit, `durum.ifade` güncel.
+  - **I2, 100 geçiş:** Sayfa içinde 25 tur boyunca dört ifade tıklanır, en sonda `sakin`.
+    - `cfg`, `goz`, `kas`, `bas` ve `ekran` başlangıçtakiyle birebir aynı olmalı.
+    - Kaydedilen JSON'un `kimlik` ve `gorunum` kısmı başlangıçtakiyle aynı olmalı.
+  - **I3, uç değerler:** (85, eyes 0, brows −50) ve (114, eyes 120, brows 60) × 4 ifade.
+    - `sonlu===true`; değerler sonlu.
+    - 8 portre `denetlePng` kontrolünden geçmeli.
+  - **I4, neşeli + Canlandır:** 300 ms boyunca 10 örnek alınır.
+    - Göz ölçeği ≤ ifadenin göz açıklığı.
+    - `|bas[2]−0.07| ≤ .044`.
+    - Durdurunca `bas` tam olarak `[-.03,0,.07]`.
+  - **I5, seçili ifadeyle portre:** `denetlePng` geçmeli; sakin referansıyla `farkOrani≥.005`; portreden önce ve sonra `durum` aynı.
+  - **I6, sıfırla:** `ifade` sakin; `oynuyor` ve `odak` false.
+- **Görsel kontrol:** `PIXART_KANIT=1` ile dört portreye Read aracıyla bakılır.
+  - Asi'de kaş deriye gömülüyorsa `egim` 0,06'ya düşürülür.
+  - Neşeli uykulu görünürse `k` 0,85 yapılır.
+  - Değişiklik olursa A1'deki birim testi de güncellenir.
 
 **(c) Doğrulama:** `npm test` ve `PIXART_TARAYICI=msedge npm test`. Pixart.html yeniden derlenir.
 
@@ -394,21 +441,17 @@ Seçili düğme mevcut `button[aria-pressed=true]` stiliyle koyu görünür. Web
 
 ---
 
-## Adım B: Widget paketi
-
 ### B1 · Bağımlılıksız ZIP yazıcısı, manifest ve istem
 
-**(a) Dosyalar:** `paket.mjs` (yeni), `tests/paket-zip.test.mjs` (yeni, yalnızca Node), `tests/yardimci.mjs` (`zipOku` eklenir)
+**(a) Dosyalar:** `paket.mjs` (yeni), `tests/paket-zip.test.mjs` (yeni, Node), `tests/yardimci.mjs` (`zipOku` eklenir)
 
-**(b) Yapılacaklar**
-
-`paket.mjs`'te DOM yok. `Blob` ve `TextEncoder` Node'da da tanımlı.
+**(b) `paket.mjs`**
 
 ```js
 import {IFADELER} from './profil.mjs'
 const CRC=new Uint32Array(256).map((_,n)=>{let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;return c>>>0})
 export const crc32=b=>{let c=~0;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return ~c>>>0}
-// STORE (sıkıştırmasız) ZIP. Tarih sabit 1980-01-01 00:00: zaman damgası ve cihaz bilgisi yazılmaz, çıktı deterministik.
+// STORE (sıkıştırmasız) ZIP. Tarih sabit 1980-01-01 00:00: zaman damgası yok, çıktı deterministik.
 export function zip(dosyalar){const enc=new TextEncoder(),yerel=[],dizin=[];let ofs=0
  for(const {ad,veri} of dosyalar){const n=enc.encode(ad),d=typeof veri==='string'?enc.encode(veri):veri,c=crc32(d)
   const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(12,0x21,true);h.setUint32(14,c,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,n.length,true)
@@ -422,17 +465,11 @@ export const manifest=px=>({pixart_paket:1,uretici:URETICI,cozunurluk:[px,px],bi
 export const ISTEM=`…aşağıdaki metin…`
 ```
 
-Notlar:
-- Dosya adları ASCII olduğu için genel amaçlı bayrak (offset 6) 0 bırakılabilir.
-- Sürümler 20, sıkıştırma yöntemi 0, saat 0, tarih 0x21.
-- `DataView` bir `ArrayBufferView` olduğu için `Blob` içine doğrudan konabilir.
-
-**Manifestte profil değerleri: varsayılan olarak yok, bu adımda seçenek de yok.** Gerekçeler:
-- `kimlik` alanları fotoğraftan türetilmiş biyometrik ölçüler olabilir.
-- ZIP, üçüncü taraf bir hizmete (Claude) ve telefona aktarılmak üzere hazırlanıyor.
+**Manifestte profil değerleri yok; bu adımda seçenek de yok.** Gerekçeler:
+- Kimlik alanları fotoğraftan türetilmiş biyometrik ölçüler olabilir.
+- ZIP üçüncü taraf bir hizmete ve telefona aktarılmak için hazırlanıyor.
 - Astra'nın 3.4 numaralı kriteri arşivde kişisel profil bulunmasını yasaklıyor.
-- Yeniden üretilebilirlik için yerelde saklanan `pixart.json` zaten var.
-- İleride açıkça seçilerek yalnızca `gorunum` ve `durum` eklenebilir; bu plana dahil değil.
+- Yeniden üretilebilirlik için yerelde saklanan `pixart.json` yeterli.
 
 **`ISTEM` metni**
 
@@ -459,35 +496,25 @@ Görsel kullanılamazsa: Widget eklediğim görselleri gösteremiyorsa bunu aç�
 Sonunda widget'ı iPhone'a nasıl ekleyeceğimi Türkçe anlat. Gerçekten çalışan, örnek veri kullanan ve cihazda denenmesi gereken özellikleri ayır. Yapmadığın testi geçmiş gibi yazma.
 ```
 
-**`zipOku(buf)`** (`yardimci.mjs`'e eklenir)
+**`zipOku(buf)`** (`yardimci.mjs`)
 
-1. Dosyanın sonundan geriye doğru EOCD imzası `0x06054b50` aranır.
-2. `cdOfs+cdBoy===eocd` kontrol edilir.
-3. Her merkezi dizin kaydı için:
-   - İmza `0x02014b50`, yöntem 0, `boyut===sıkıştırılmış boyut`.
-   - Yerel başlık imzası, adı ve CRC'si merkezi dizindeki kayıtla aynı.
-   - Veri `zlib.crc32(veri)===crc` testinden geçiyor.
+1. EOCD imzası (`0x06054b50`) sondan geriye doğru aranır; `cdOfs+cdBoy===eocd` kontrol edilir.
+2. Her merkezi dizin kaydı için:
+   - Yöntem 0 ve boyut = sıkıştırılmış boyut.
+   - Yerel başlıktaki ad ve CRC merkezi dizindekiyle aynı.
+   - `zlib.crc32(veri)===crc`.
    - Ad `/`, `\` ya da `..` içermiyor.
-   - Saat 0 ve tarih 0x21.
-4. Sonuç olarak `Map(ad→Buffer)` döner.
+   - Saat 0, tarih 0x21.
+3. `Map(ad→Buffer)` döner.
 
-**`tests/paket-zip.test.mjs`**
+**`paket-zip.test.mjs`:**
+- `crc32("123456789")===0xCBF43926`, boş girdide 0. Tohumlu rastgele 100 KB'lık veride `zlib.crc32` ile aynı sonuç.
+- `zip` → `zipOku`: içerik ve sıra aynı. Aynı girdiyle iki kez üretilen ZIP bayt olarak aynı.
+- Windows'ta `path.join(process.env.SystemRoot,'System32','tar.exe')` varsa ZIP geçici dosyaya yazılır ve `tar -tf` listesi doğru olmalı. Araç yoksa test atlanır.
+- Manifest anahtarları tam olarak şu liste olmalı: `['pixart_paket','uretici','cozunurluk','bicim','arka_plan','ifadeler','istem','notlar']`. Manifestte `kimlik`, `JawWidth`, `eyes` ya da tarih deseni geçmemeli.
+- `ISTEM` "ekledim" ve "Görsel kullanılamazsa" ifadelerini içermeli, 4000 karakterden kısa olmalı. Mutlak yol ya da e-posta deseni bulunmamalı.
 
-- `crc32`, bilinen vektör `"123456789"` için `0xCBF43926`, boş girdi için 0 vermeli. Tohumlu rastgele 100 KB'lık veride `zlib.crc32` ile aynı sonucu vermeli.
-- `zip([{ad:'a.txt',veri:'merhaba'},{ad:'b.bin',veri:rastgele}])` → `zipOku`: içerik birebir aynı ve sıra korunmuş olmalı. Aynı girdiyle iki kez üretilen ZIP bayt olarak aynı olmalı.
-- Windows'ta `path.join(process.env.SystemRoot,'System32','tar.exe')` varsa ZIP geçici dosyaya yazılır ve `tar -tf` listesi beklenen adlarla eşleşmeli. Araç yoksa test atlanır.
-- `Object.keys(manifest(512))` şu liste olmalı: `['pixart_paket','uretici','cozunurluk','bicim','arka_plan','ifadeler','istem','notlar']`. Manifest metninde `kimlik`, `JawWidth`, `eyes` ya da tarih deseni (`\d{4}-\d{2}-\d{2}`) geçmemeli.
-- `ISTEM` "ekledim" ve "Görsel kullanılamazsa" ifadelerini içermeli, 4000 karakterden kısa olmalı. İçinde `[a-z]:\\`, `users[\\/]` ya da e-posta deseni bulunmamalı.
-
-Viewer henüz `paket.mjs`'i içe aktarmadığı için paketlenen kod değişmez.
-
-**(c) Doğrulama:**
-
-```bash
-node --test tests/paket-zip.test.mjs
-npm test
-git status   # Pixart.html'de fark olmamalı
-```
+**(c) Doğrulama:** `node --test tests/paket-zip.test.mjs` ve `npm test`. Pixart.html'de fark olmamalı.
 
 **(d) Commit:** `Bağımlılıksız ZIP yazıcısı, paket manifesti ve Claude istemi ekle`
 
@@ -501,7 +528,7 @@ git status   # Pixart.html'de fark olmamalı
 
 ```js
 import {zip,manifest,ISTEM} from './paket.mjs'
-async function paket(px){const enc=new TextEncoder(),t=cek(px,IFADELER),d=[] // tek senkron çekim; sahne ve ifade bu satırda geri gelir
+async function paket(px){const t=cek(px,IFADELER),d=[] // tek senkron çekim; sahne ve ifade bu satırda geri gelir
  for(let i=0;i<IFADELER.length;i++)d.push({ad:IFADELER[i]+'.png',veri:new Uint8Array(await (await png(t[i])).arrayBuffer())})
  d.push({ad:'manifest.json',veri:JSON.stringify(manifest(px),null,2)+'\n'},{ad:'istem.md',veri:ISTEM})
  return zip(d)}
@@ -510,151 +537,105 @@ for(const b of document.querySelectorAll('[data-paket]'))b.onclick=async()=>{if(
 window.pixartUret={portre:(px,f=ifade)=>portrait(px,f),paket:px=>paket(px)} // CLI ve testler için; ağ kullanmaz, Blob döndürür
 ```
 
-- GLTF geri çağrısında düğmeleri açan seçici `'[data-px],[data-paket]'` olur.
-- `ifade` değişkenine hiç dokunulmaz. `cek` pozu doğrudan sahneye uygular ve `finally` içinde geri yükler. Bu yüzden kullanıcının ifadesi ve atölye durumu aynen korunur.
+GLTF geri çağrısında düğmeleri açan seçici `'[data-px],[data-paket]'` olur.
 
 **(b) template.html**
 
-`.portre` kutusunun sonuna eklenir:
+`.portre` kutusunun sonuna:
 
 ```html
 <span>Widget paketi · 4 ifade + istem (ZIP)</span><button data-paket=512 disabled aria-label="Dört ifadeli widget paketini 512 piksel ZIP olarak indir">Paket 512</button><button data-paket=1024 disabled aria-label="Dört ifadeli widget paketini 1024 piksel ZIP olarak indir">Paket 1024</button>
 ```
 
-**1024 kararı:** Kriter arşivde tam dört PNG istiyor. Bu yüzden 1024 seçeneği aynı yapıda ayrı bir ZIP olarak üretilir. 512 paketi ana teslimdir: yaklaşık 0,6–1 MB. 1024 paketi yaklaşık 3–4 MB.
+1024 paketi ayrı bir ZIP olarak inilir; her arşivde tam dört PNG bulunur.
 
 **(b) Testler** (`widget-paketi.test.mjs`)
 
-- **P1, varsayılan profil, 1280×800:**
-  1. Önce `asi` tıklanır, ardından `d0` ve `e0` alınır.
-  2. "Paket 512" ile tek bir indirme olmalı; adı `pixart-widget-paketi-512.zip`.
-  3. `zipOku` girdileri tam olarak şu sırada olmalı: `sakin.png`, `neseli.png`, `asi.png`, `heyecanli.png`, `manifest.json`, `istem.md`.
-  4. Manifestteki her `ifadeler` yolu arşivde bir girdiye karşılık gelmeli ve `cozunurluk` `[512,512]` olmalı.
-  5. Her PNG `denetlePng(buf,512)` kontrolünden geçmeli.
-  6. **İfadeler ayrışmalı:** Altı çiftin her birinde `farkOrani≥.005`.
-  7. **Kadraj sabit kalmalı:**
-     - Sakin'e göre `|Δust|`, `|Δsol|`, `|Δsag|` ≤ %3·px.
-     - `Δalt ≤ 1` px (kesim çizgisi kameranın sabit olduğunu gösterir).
-     - Kesim çizgisinin hemen üstündeki 40 satır yalnızca gövdedir; dört PNG'de kanal farkı ≤ 2 olmalı. Bu, kamera, ışık ve görünümün sabit kaldığını kanıtlar.
-  8. `sakin.png`, tek portre referansıyla `benzer` olmalı (aynı üretim yolu).
-  9. Paketten sonra `durum` deepEqual d0 (ifade hâlâ `asi`) ve `ekran()===e0`.
-  10. `disari` ve `hatalar` boş olmalı.
-- **P2, 1024 paketi:** Girdiler aynı, her PNG 1024 boyutunda ve `denetlePng` kontrolünden geçiyor.
-- **P3, determinizm:** İkinci 512 paketi bayt olarak aynı olmalı. `PIXART_GPU=1` ise bu kontrol PNG piksel benzerliğine gevşetilir.
-- **P4, manifest profilden bağımsız:** size 114 ve bere açıkken üretilen paketin `manifest.json` metni P1 ile birebir aynı olmalı. PNG'ler ise P1'den farklı olmalı.
-- **P5, API yolu:** `page.evaluate` içinde `window.pixartUret.paket(512)` çağrılır, sonuç FileReader ile base64'e çevrilir. Düğmeyle inen ZIP ile bayt olarak aynı olmalı.
-- **P6, animasyon açıkken:** `#play` → paket. PNG'ler P1 ile benzer olmalı; paketten sonra `oynuyor===true`.
-- **P7, gizlilik:**
-  - Yalnızca `manifest.json` ve `istem.md` içerikleri ile ZIP başlık ve adları taranır: `users[\\/]|appdata|[a-z]:\\|kimlik|JawWidth|NoseDepth|Cheeks|HeadlessChrome|Mozilla|Windows NT` eşleşmemeli.
-  - PNG gövdeleri bu desenle taranmaz; rastgele bayt dizileri yanlış alarm üretir. PNG'ler için meta veri bloğu kontrolü `denetlePng` içinde yapılıyor.
-- **P8, dikey pencere (390×844, DPR 2):** P1 ile benzer olmalı. `pr` değeri 1,7 olarak geri gelmeli.
-- **P9, WebGL yok:** `[data-paket]` düğmeleri disabled olmalı.
+- **P1, varsayılan profil, ifade asi seçili, 1280×800:**
+  1. Tek bir indirme olmalı: `pixart-widget-paketi-512.zip`.
+  2. Girdiler sırayla: `sakin.png`, `neseli.png`, `asi.png`, `heyecanli.png`, `manifest.json`, `istem.md`.
+  3. Manifestteki her yol arşivde bir girdiye karşılık gelmeli.
+  4. Her PNG `denetlePng` kontrolünden geçmeli.
+  5. Altı ifade çiftinin her birinde `farkOrani≥.005`.
+  6. **Kadraj sabit:** Sakin'e göre `|Δust|`, `|Δsol|`, `|Δsag|` ≤ %3·px; `Δalt≤1` px. Kesimin hemen üstündeki 40 satır dört PNG'de kanal farkı ≤ 2.
+  7. `sakin.png` tek portre referansıyla benzer olmalı.
+  8. Paketten sonra `durum` ve `ekran` aynı; ifade hâlâ `asi`.
+  9. Dış ağ isteği ve konsol hatası olmamalı.
+- **P2:** 1024 paketi.
+- **P3:** Art arda iki paket bayt olarak aynı olmalı. `PIXART_GPU=1` ise piksel benzerliğine gevşetilir.
+- **P4:** Farklı profilde manifest metni aynı, PNG'ler farklı.
+- **P5:** `window.pixartUret.paket(512)` sonucu düğmeyle inen ZIP ile bayt olarak aynı.
+- **P6:** Animasyon açıkken paket üretilir; PNG'ler P1 ile benzer, `oynuyor` true kalır.
+- **P7:** Gizlilik taraması yalnızca manifest, istem ve ZIP başlık/adları üzerinde yapılır. PNG gövdeleri taranmaz; rastgele bayt dizileri yanlış alarm üretir.
+- **P8:** 390×844 ve DPR 2'de üretilen paket P1 ile benzer olmalı.
+- **P9:** WebGL yokken `[data-paket]` düğmeleri disabled olmalı.
 
-**(c) Doğrulama:**
-
-```bash
-npm test
-PIXART_TARAYICI=msedge npm test
-```
-
-Elle bir kez kontrol: P1'in ZIP'i geçici klasöre kaydedilir ve `powershell -NoProfile -Command "Expand-Archive -Path <zip> -DestinationPath <geçici klasör>"` ile açılır. Dört PNG ve istem gözle incelenir, ardından geçici klasör silinir. Gizlilik taraması yapılır.
+**(c) Doğrulama:** `npm test` ve `PIXART_TARAYICI=msedge npm test`. P1 ZIP'i bir kez elle açılır: `Expand-Archive` ile geçici klasöre çıkarılır, gözle bakılır, klasör silinir.
 
 **(d) Commit:** `Dört ifadeli widget paketini tek tıkla ZIP olarak indir`
 
 ---
 
-### B3 · (İsteğe bağlı) Dört ifadenin örnek temas sayfası
+### B3 · (İsteğe bağlı) Dört ifadenin temas sayfası
 
-**(a) Dosyalar:** `.gitignore`, `kanit/ifadeler-512.png`, `tests/widget-paketi.test.mjs`
+**(a) Dosyalar:** `.gitignore` (`!kanit/ifadeler-512.png` istisnası), `kanit/ifadeler-512.png`, `tests/widget-paketi.test.mjs`
 
-**(b) Yapılacaklar**
+**(b) Yapılacaklar:** `PIXART_KANIT=1` ise P1'in dört PNG'si pngjs `PNG.bitblt` ile 2×2 düzende 1024×1024'lük tek bir PNG'ye yerleştirilir. Görseller varsayılan profilden üretildiği için kişisel veri içermez. ZIP depoya konmaz.
 
-- `PIXART_KANIT=1` ise P1'in dört PNG'si pngjs `PNG.bitblt` ile 2×2 düzende 1024×1024'lük tek bir PNG'ye yerleştirilir ve `kanit/ifadeler-512.png` olarak yazılır.
-- `.gitignore`'a `!kanit/ifadeler-512.png` istisnası eklenir.
-- Neden güvenli: Varsayılan profilden üretiliyor; Onizleme.png ile aynı karakter.
-- Neden faydalı: Astra'nın sunum önerisindeki "aynı karakterden dört portre" kanıtı. Widget paylaşılamadığı için tekrar üretilebilir bir demo sağlıyor.
-- ZIP depoya **konmaz** (`*.zip` zaten ignore ediliyor ve testle yeniden üretilebiliyor).
-
-**(c) Doğrulama:**
-
-```bash
-PIXART_KANIT=1 npm test
-git check-ignore -v kanit/ifadeler-512.png   # çıktı vermemeli
-```
-
-PNG'ye Read aracıyla bakılır. Boyutu ≤ 1 MB olmalı.
+**(c) Doğrulama:** `PIXART_KANIT=1 npm test`, ardından `git check-ignore -v kanit/ifadeler-512.png` çıktı vermemeli. Dosya ≤ 1 MB olmalı.
 
 **(d) Commit:** `Dört ifadenin örnek temas sayfasını kanıt olarak ekle`
 
 ---
 
-## Test matrisi
+## 6. Test matrisi
 
 | # | Senaryo | Ortam | Beklenen | Adım |
 |---|---|---|---|---|
-| U1 | 23 profil örneği (v1, v2, BOM, bozuk, tip, aralık, sürüm, ifade, prototip) | Node | Kabul/ret doğru; geçerli olanlarda normalleştirilmiş çıktı doğru | A1 |
-| U2 | Kaydet→oku→kaydet metni | Node | Birebir aynı | A1 |
-| U3 | 4 ifade × eyes {0,1,81,120} × brows {−50,0,60} | Node | Sonlu; goz∈[0,120]; kas∈[−.09,.15]; sakin eski formülle aynı | A1 |
-| U4 | 100 `ifadePoz` çağrısı, dondurulmuş `cfg` | Node | Hata yok; `cfg` aynı | A1 |
-| U5 | Astra `profile()` ile çapraz karar | Node (CLI varsa) | Aynı kararlar; CLI yoksa test atlanır | A1 |
-| B-Y1 | Kaydet → sıfırla → yükle → kaydet | Chrome | `metin1===metin2`; `pixart:2` | A2 |
-| B-Y2 | v1 dosyası yükleme | Chrome | 9 değer birebir; ifade sakin; sürgüyle kurulanla aynı `ekran` | A2 |
-| B-Y3 | Geçersiz dosyalar | Chrome | Uyarı çıkar; `durum` ve `ekran` değişmez; konsol hatası yok | A2 |
-| B-Y4 | Gömülü v1, v2 ve geçersiz profil | Chrome, geçici HTML | Doğru açılış; geçersizde varsayılan karakter ve uyarı (hata değil) | A2 |
-| R1 | Portre testleri (T1–T14) ortak yol sonrası | Chrome | Değişmeden yeşil | A3 |
-| B-I1 | İfade düğmeleri | Chrome | Tek basılı düğme; `cfg` sabit | A4 |
-| B-I2 | 100 ifade geçişi | Chrome | `cfg`, `goz`, `kas`, `bas` ve `ekran` başlangıçtakiyle birebir; JSON'da kimlik ve görünüm aynı | A4 |
-| B-I3 | Uç değerler × 4 ifade | Chrome | `sonlu`; 8 portre `denetlePng` geçer | A4 |
-| B-I4 | Neşeli + Canlandır | Chrome | Göz ≤ ifade açıklığı; baş salınımı tabanın ±0,044 içinde; durunca taban birebir | A4 |
-| B-I5 | Seçili ifadeyle tek portre | Chrome | `denetlePng` geçer; sakin'den farklı; `durum` aynı | A4 |
-| B-I6 | Sıfırla | Chrome | ifade sakin; oynuyor ve odak false | A4 |
-| B-I7 | WebGL yok | Chrome, getContext null | İfade ve paket düğmeleri disabled | A4/B2 |
-| Z1 | CRC32 vektörleri ve `zlib.crc32` | Node | Eşit | B1 |
-| Z2 | ZIP yaz → oku, determinizm, bsdtar listesi | Node, Windows | İçerik ve sıra aynı; aynı baytlar; tar listesi doğru | B1 |
-| Z3 | Manifest anahtarları ve istem metni | Node | Anahtar listesi tam; kişisel veri yok; yedek yol anlatılmış | B1 |
-| P1 | 512 paket, varsayılan profil, ifade asi seçili | Chrome 1280×800 | 6 girdi; 4× `denetlePng`; çiftlerde fark ≥ %0,5; kadraj sabit; gövde bandı aynı; durum ve ekran aynı; ağ isteği yok | B2 |
-| P2 | 1024 paket | Chrome | 4× 1024 `denetlePng` | B2 |
-| P3 | Art arda iki paket | Chrome, SwiftShader | Bayt olarak aynı | B2 |
-| P4 | Farklı profil | Chrome | Manifest aynı, PNG'ler farklı | B2 |
-| P5 | `window.pixartUret.paket` | Chrome | Düğmeyle inen ZIP ile aynı baytlar | B2 |
-| P6 | Animasyon açıkken paket | Chrome | PNG'ler P1 ile benzer; oynuyor true | B2 |
-| P7 | Gizlilik taraması | Node | Manifest, istem ve başlıklarda yasaklı desen yok | B2 |
-| P8 | Dikey pencere, DPR 2 | Chrome 390×844 | P1 ile benzer; `pr` 1,7 geri geliyor | B2 |
+| U1 | Sürüm kuralı: düz alan + pixart 3, 1, null, "2", 2 | Node | Hepsi ret | A1 |
+| U2 | Gidiş-dönüş, 100 `ifadePoz` çağrısı, uç değerler, sakin özdeşliği | Node | Kayıp yok, NaN yok, `cfg` değişmiyor | A1 |
+| F1 | Örnek seti üreticiyle aynı, ad kuralı, sayılar | Node | 136 dosya (66 / 64 / 6); içerik birebir | A2 |
+| F2 | `profilOku` × 136 örnek | Node | Etiketle %100 uyum | A2 |
+| F3 | CLI `profile()` × 136 örnek | Node, CLI | Karar ve değerler `profilOku` ile aynı | A2 |
+| F4 | CLI `validate` çıkış kodu × 136 örnek | Node, CLI | Kabulde 0, retlerde 0 dışı | A2 |
+| REG-1 | Değiştirilmiş ayarlar + düz v1 `pixart:3` | Chrome | Ret; `durum` metni, `ekran` ve Kaydet baytları birebir | A3 |
+| Y-PAR | 136 örnek gerçek `#load` üzerinden, önce retler | Chrome | v1 66/66, v2 64/64, x 6/6; retlerde durum ve ekran aynı | A3 |
+| Y1–Y3 | Kaydet döngüsü, v1 görsel eşdeğerliği, gömülü profil | Chrome | Birebir; geçersizde varsayılan + uyarı | A3 |
+| CDX | Codex `profil.cjs 6454798 <A3>` | Chrome, isteğe bağlı | İki taraf 16/16, 31/31, 19/19, 32/32 | A3 |
+| R1 | Portre testleri ortak yol sonrası | Chrome | Değişmeden yeşil | A4 |
+| I1–I6 | İfade arayüzü, 100 geçiş, uç değerler, animasyon, portre, sıfırla | Chrome | 5. bölüm A5'teki gibi | A5 |
+| Z1–Z3 | CRC, ZIP gidiş-dönüş ve bsdtar, manifest ve istem | Node | 5. bölüm B1'deki gibi | B1 |
+| P1–P9 | Paket içeriği, ayrışma, sabit kadraj, determinizm, API, gizlilik | Chrome | 5. bölüm B2'deki gibi | B2 |
 
 **Komutlar (Git Bash, depo kökü):**
 
 ```bash
-node --test tests/profil.test.mjs tests/paket-zip.test.mjs   # tarayıcısız birim testleri, hızlı
-npm test                                                      # derleme + tüm testler, sıralı
+node tests/fixtures/uret-profiller.mjs
+node --test tests/profil.test.mjs tests/profil-parite.test.mjs tests/paket-zip.test.mjs
+npm test
 PIXART_TARAYICI=msedge npm test
-PIXART_GPU=1 npm test                                         # yalnızca SwiftShader açılmazsa
-PIXART_KANIT=1 npm test                                       # A4 görsel kontrolü ve B3
-git push -u origin gelistirme/v0.2-claude                     # her commit'ten sonra, açık hedefle
+PIXART_CLI_REF=origin/gelistirme/v0.2-astra node --test tests/profil-parite.test.mjs
+git push -u origin gelistirme/v0.2-claude
 ```
 
-Tahmini toplam süre SwiftShader ile 3–6 dakika. Gerçek süre GELISIM'e yazılmalı.
+## 7. Riskler / açık sorular
 
----
-
-## Riskler / açık sorular
-
-- **İfade gücü sınırlı.** Ağız şekil anahtarı olmadan neşeli ifade gülümseyemiyor; göz kısma "uykulu" okunabilir. Kalıcı çözüm `model.py`'ye `Smile` anahtarı eklemek, ama bu GLB'yi yeniden üretmeyi gerektiren ayrı bir iş.
-- **Göz ölçeği irisi de sıkıştırıyor.** Mevcut `eyes` davranışı ifadelere de taşınıyor.
-- **Poz değerleri tahmin.** Tablodaki sayıları GLB sınırlarından hesapladım, görüntüyü görmedim. A4'teki gözle kontrol zorunlu. Kaş eğimi baş merkezi etrafında döndüğü için kaş yaklaşık 0,02 birim içe kayıyor.
-- **Kodlayıcının gerçek kodunu görmedim.** 4. adım kodu henüz yazılmamıştı. İsimler farklıysa (`portrait`, `bust`, `pixartDurum`, test yardımcıları) uyarlama gerekir.
-- **Sözleşmenin kayması.** Astra'nın `bin/pixart.cjs` ve `schemas/profile.schema.json` dosyaları henüz commit edilmemiş taslaklar. U5 testi birleştirmeden sonra iki doğrulayıcıyı aynı örneklerle karşılaştırıyor. Şema değişirse önce `profiller.json` güncellenmeli.
-- **Entegrasyon çakışması.** `package.json` `scripts` alanı çakışacak: bizde `build` ve `test`, Astra'da `test:cli`. Çözümü kolay; birleştirmede elle yapılır.
-- **Upstream ayarı.** v0.2-claude daha önce `origin/gelistirme/v0.2`'yi izliyor görünüyordu. Çıplak `git push` reddedilebilir ya da yanlış dala gidebilir; her zaman açık hedefle push yapılmalı.
-- **Açık karar: v1 yüklenince ifade.** Şu an `sakin` olarak sıfırlanıyor. Kullanıcı mevcut ifadenin korunmasını isterse yalnızca A2'deki satır değişir.
-- **Açık karar: geçersiz gömülü profil.** Şu an yalnızca konsola uyarı yazılıyor. Notebook kullanıcısı fark etmeyebilir; görünür bir bildirim kapsam dışında bırakıldı.
-- **`window.pixartUret` yeni bir API yüzeyi.** Yalnızca yerel Blob döndürüyor ve ağ kullanmıyor. Boyutlar 512/1024 ile sınırlı ve ifade adları beyaz listeden geçiyor. CLI ile sözleşmesi Astra'yla teyit edilmeli.
-- **ZIP uyumluluğu.** STORE yöntemi ve 1980 sabit tarihi en uyumlu seçenek. Kendi ayrıştırıcımız, `zlib.crc32` ve Windows bsdtar ile doğrulanıyor. iOS Dosyalar uygulamasında açılış denenmedi.
-- **Widget tarafı.** Claude widget'ının görsel kabul ettiği hâlâ belgelenmemiş. Paket, cihazda doğrulanmış bir entegrasyon gibi sunulmayacak; istem yedek yolu anlatıyor.
+- **CLI erişimi bir uzak referansa bağlı.** Entegrasyondan önce parite testi `git show origin/gelistirme/v0.2-astra:…` kullanıyor. Yerelde `git fetch` yapılmamışsa test atlanır. Atlanma diagnostic çıktısında görünür, ama sessiz geçmemesi için GELISIM'de "atlanan" olarak raporlanmalı.
+- **Örnek seti sözleşmenin tek kaynağı.** Astra şemayı değiştirirse örnek seti aynı commit'te güncellenmeli (3. bölümdeki 3. madde).
+- **Codex'in örnek kümesi.** Yeni set Codex'in 98 vakasını birebir içeriyor, ama Codex betiği kendi listesini kendi içinde üretiyor. İleride iki liste ayrışabilir; ortak dosyaya geçmek Codex'in kararı.
+- **İfade gücü sınırlı.** Ağız şekil anahtarı yok; neşeli ifade gülümseyemez. Göz ölçeği irisi de sıkıştırıyor. Poz değerlerini görüntüyü görmeden, tahminle belirledim; A5'teki gözle kontrol zorunlu.
+- **Açık kararlar:**
+  - v1 yüklenince ifade `sakin` oluyor.
+  - Geçersiz gömülü profil yalnızca konsola uyarı yazıyor.
+  - `window.pixartUret` yeni bir API yüzeyi: yerel Blob döndürüyor, 512/1024 ile sınırlı, ifade adları beyaz listeden geçiyor.
+- **Entegrasyon çakışması.** `package.json` `scripts` alanı Astra'nın dalıyla çakışacak.
+- **Bağımsız teyit erişimi.** Codex betiği `rapor/profil-olcumu` dalında. Kodlayıcı bu dala commit yapmaz, yalnızca okuyarak çalıştırabilir.
 
 ### Uygulama için kritik dosyalar
 - viewer.js
 - profil.mjs (yeni)
+- tests\fixtures\uret-profiller.mjs (yeni)
+- tests\profil-parite.test.mjs (yeni)
+- tests\profil-yukle.test.mjs (yeni)
 - paket.mjs (yeni)
-- template.html
-- tests\yardimci.mjs (yeni)
-- bin\pixart.cjs (Astra'nın taslağı, sözleşme referansı)
+- bin\pixart.cjs (Astra'nın, yalnızca sözleşme referansı)
