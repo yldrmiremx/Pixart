@@ -1,4 +1,8 @@
 {
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node build.cjs && node --test tests/widget-portresi.test.mjs"
+  },
   "dependencies": {
     "esbuild": "^0.28.2",
     "three": "^0.187.0"
