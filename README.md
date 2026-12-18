@@ -6,6 +6,20 @@ Yönetim Bilişim Sistemleri · Görüntü İşleme · Bireysel proje
 
 İlk kapsam, yüz noktalarının çıkarılması, bölütleme ve parametrik karakter önizlemesi. Ders ortamı Anaconda Navigator ve JupyterLab. Teslim ayı Ocak 2027.
 
+## Neden Pixart?
+
+**Fotoğrafından başlayan bir karakter.** Pixart, önden çekilmiş bir fotoğraftaki yüz ölçülerini parametrik bir 3D karaktere aktarır. İlk sürüm iki ölçüyü otomatik alır: çene genişliği ve göz açıklığı. Diğer yüz hatları elle ayarlanır.
+
+**Fotoğrafın sende kalır.** Yüz analizi kendi bilgisayarında çalışır. Karakter için fotoğrafı bir dış hizmete yüklemen gerekmez.
+
+**Son sözü sen söylersin.** Otomatik ölçümler yalnızca bir başlangıç noktasıdır. Yüz hatlarını ve görünümü atölyede değiştirebilirsin.
+
+**Karakterini yanında taşı.** Ayarlarını küçük bir JSON profili olarak kaydedip aynı atölyede yeniden açabilirsin.
+
+**Widget'ın görselini Pixart üretir.** Herkes Claude ile kendi ana ekran widget'ını kurabilir. Ama sana benzeyen ve aynı ışıkta dört farklı ifade taşıyan şeffaf bir portre setini widget kendi başına üretemez, onu parametrik model üretir. Ayrıntılar: [Claude widget'ı ve Pixart](docs/widget-ve-pixart.md).
+
+**Nasıl çalıştığını görebilirsin.** Görüntü işleme deneyleri ve karaktere aktarım adımları Jupyter defterlerinde incelenebilir. Yöntemler ve bilinen sınırlar geliştirme günlüğünde yazılıdır.
+
 ## Kayıt başlangıcı
 
 Çalışmaya 14 Aralık 2026'da yerelde başlandı. Git deposu 18 Aralık 2026'da oluşturuldu. İlk geliştirme dalındaki commit'ler mevcut dosyaları konu başlıklarına göre, geriye dönük olarak kayda geçirir. Commit zamanları kayıt anını gösterir. İlk yerel çalışmanın kapsamı ve bilinen eksikleri geliştirme günlüğünde açıklanır.
