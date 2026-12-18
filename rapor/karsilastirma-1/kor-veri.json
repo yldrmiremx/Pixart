@@ -1,0 +1,499 @@
+{
+ "not": "Taraflar rastgele etiketlendi. \"orkestra\" iki tarafın da işini dağıtan, ölçen ve commit atan koordinatördür; puanlanmaz. Görevler aynı değildir: bir takım portre dışa aktarma (tarayıcı 3D + PNG testleri) ve planlama yaptı, diğeri npm CLI ve statik site yaptı. Token sayaçlarının türleri farklıdır (token_turu alanına bak).",
+ "olcum": [
+  {
+   "tur": "A1",
+   "taraf": "Takım X",
+   "is": "beyin-firtinasi",
+   "model": "model-gizli",
+   "effort": "medium",
+   "commit": "691cb88 (kayit: planlar/02)",
+   "sure_s": null,
+   "test": {
+    "gecen": 0,
+    "kalan": 0,
+    "atlanan": 0
+   },
+   "token": 35066,
+   "token_turu": "tur toplamı ([gizli] 'tokens used')",
+   "not": "9 yeni fikir, 15 fikir puanlandı, viewer.js eyes bulgusu"
+  },
+  {
+   "tur": "A2",
+   "taraf": "Takım X",
+   "is": "kabul-kriterleri",
+   "model": "model-gizli",
+   "effort": "medium",
+   "commit": "691cb88 (kayit: planlar/03)",
+   "sure_s": null,
+   "test": {
+    "gecen": 0,
+    "kalan": 0,
+    "atlanan": 0
+   },
+   "token": 41043,
+   "token_turu": "tur toplamı",
+   "not": "35 kabul kriteri, P0/P1/P2 protokolü"
+  },
+  {
+   "tur": "C0",
+   "taraf": "Takım Y",
+   "is": "tohum-fikir+orkestra",
+   "model": "model-gizli",
+   "effort": "varsayılan",
+   "commit": "691cb88 (kayit: planlar/01)",
+   "sure_s": null,
+   "test": null,
+   "token": null,
+   "token_turu": "ana oturum, tur bazlı ölçülemiyor",
+   "not": "6 tohum fikir + widget görsel fabrikası başlığı"
+  },
+  {
+   "tur": "O1",
+   "taraf": "orkestra",
+   "is": "temel-dal",
+   "commit": "e09bdba",
+   "test": null,
+   "not": "playwright-core+pngjs, build deterministik"
+  },
+  {
+   "tur": "C1",
+   "taraf": "Takım Y",
+   "is": "plan-portre",
+   "model": "model-gizli",
+   "effort": "xhigh",
+   "commit": "691cb88 (planlar/04), a5fd950 (yol düzeltme)",
+   "sure_s": 912,
+   "test": null,
+   "token": 184209,
+   "token_turu": "alt ajan toplamı",
+   "arac": 24
+  },
+  {
+   "tur": "A3a",
+   "taraf": "Takım X",
+   "is": "npm-cli (boşa)",
+   "model": "model-gizli",
+   "effort": "medium",
+   "commit": null,
+   "baslangic": "2026-12-18T00:53:07+01:00",
+   "bitis": "2026-12-18T00:56:20+01:00",
+   "sure_s": 193,
+   "test": {
+    "gecen": 4,
+    "kalan": 0,
+    "atlanan": 0,
+    "not": "bellek içi, dosya yazılamadı"
+   },
+   "token": null,
+   "not": "uygulama sunucusu oturumu salt okunur açtı; kök neden orkestrasyon, Takım X'ya puan kesilmemeli"
+  },
+  {
+   "tur": "A3b",
+   "taraf": "Takım X",
+   "is": "npm-cli",
+   "model": "model-gizli",
+   "effort": "medium",
+   "commit": "6454798",
+   "commit_atan": "orkestra (sandbox .git engeli)",
+   "baslangic": "2026-12-18T00:57:20+01:00",
+   "bitis": "2026-12-18T01:01:50+01:00",
+   "sure_s": 270,
+   "satir": 292,
+   "test": {
+    "kendi": {
+     "gecen": 9,
+     "kalan": 0,
+     "atlanan": 1
+    },
+    "orkestra": {
+     "gecen": 10,
+     "kalan": 0,
+     "atlanan": 0,
+     "sure_s": 34.3
+    }
+   },
+   "token": 166617,
+   "token_turu": "fork; önceki geçmişin bağlamı dahil kümülatif sayaç",
+   "bulgu": "esbuild/three→devDependencies (geçerli)"
+  },
+  {
+   "tur": "O2",
+   "taraf": "orkestra",
+   "is": "readme+docs",
+   "commit": "a0456c9, 2a880cc",
+   "test": null
+  },
+  {
+   "tur": "O3",
+   "taraf": "orkestra",
+   "olay": "kimlik değişikliği",
+   "not": "kullanıcı talimatıyla yerel git kimliği Pixart Project <pixart@example.invalid>; önceki yldrmiremx commit'leri yeniden yazılmadı"
+  },
+  {
+   "tur": "O4",
+   "taraf": "orkestra",
+   "olay": "gizlilik kaçağı",
+   "commit": "691cb88",
+   "duzeltme": "a5fd950",
+   "not": "plan belgesinde mutlak yol; düzeltildi, geçmişte duruyor"
+  },
+  {
+   "tur": "C1b",
+   "taraf": "Takım Y",
+   "is": "ek-plan (profil v2, ifade, paket)",
+   "model": "model-gizli",
+   "effort": "xhigh",
+   "commit": "978af1b (planlar/05)",
+   "sure_s": 783,
+   "test": null,
+   "token": 292166,
+   "token_turu": "alt ajan sayacı (aynı ajanın devamı; kümülatif olabilir)",
+   "arac": 10
+  },
+  {
+   "tur": "C2",
+   "taraf": "Takım Y",
+   "is": "kod-portre (plan 04, adım 0-6)",
+   "model": "model-gizli",
+   "effort": "medium",
+   "commit": "f0bdf8a, 2a1d526, e39d6db, 61d9bf6, 2fa538b, b5c9f01",
+   "baslangic": "2026-12-18T00:58:06+01:00",
+   "bitis": "2026-12-18T01:11:49+01:00",
+   "sure_s": 855,
+   "test": {
+    "kendi": {
+     "chrome": {
+      "gecen": 14,
+      "kalan": 0,
+      "atlanan": 0,
+      "sure_s": 83.5
+     },
+     "edge": {
+      "gecen": 14,
+      "kalan": 0,
+      "atlanan": 0,
+      "sure_s": 78
+     }
+    },
+    "orkestra": {
+     "chrome": {
+      "gecen": 14,
+      "kalan": 0,
+      "atlanan": 0,
+      "sure_s": 448.9,
+      "not": "4 paralel iş varken CPU çekişmesi; Pixart.html deterministik (git status temiz)"
+     }
+    }
+   },
+   "token": 144280,
+   "token_turu": "alt ajan toplamı",
+   "arac": 31,
+   "kanit": {
+    "png": "512x512, 174344 B, kenar üst/alt 41 sol/sağ 119 px, merkez %80.7, opak %33.2, yalnız IHDR/IDAT/IEND",
+    "gozle": "orkestra baktı: baş/saç tam, omuz+kravat, düz kesim, şeffaf"
+   }
+  },
+  {
+   "tur": "A4",
+   "taraf": "Takım X",
+   "is": "site+avatar",
+   "model": "model-gizli",
+   "effort": "medium",
+   "commit": "4238592",
+   "commit_atan": "orkestra (sandbox)",
+   "baslangic": "2026-12-18T01:03:22+01:00",
+   "bitis": "2026-12-18T01:10:17+01:00",
+   "sure_s": 415,
+   "satir_bayt": "site 11748 B (4 dosya)",
+   "test": {
+    "kendi": {
+     "gecen": 6,
+     "kalan": 0,
+     "atlanan": 0
+    },
+    "orkestra": {
+     "gecen": 6,
+     "kalan": 0,
+     "atlanan": 0,
+     "sure_s": 8.6
+    }
+   },
+   "token": 193462,
+   "token_turu": "kümülatif bağlam sayacı (thread)"
+  },
+  {
+   "tur": "C1c",
+   "taraf": "Takım Y",
+   "is": "ek-plan rev2 ([gizli] bulgusu kök neden, 136 örnek, parite)",
+   "model": "model-gizli",
+   "effort": "xhigh",
+   "commit": "be83927 (planlar/05 rev2)",
+   "sure_s": 1522,
+   "sure_turu": "plan ajanının 3 çalışmasının kümülatif süresi",
+   "test": null,
+   "token": 363937,
+   "token_turu": "plan ajanı kümülatif sayaç (C1+C1b+C1c toplamı)",
+   "arac": 19,
+   "bulgu": "[gizli]'in 47/46 farkı ayrı örnek değil, aynı pixart:3 vakası; pixart 1/null/'2' ile düz v1 de aynı açığı tetikler"
+  },
+  {
+   "tur": "A5",
+   "taraf": "Takım X",
+   "is": "çapraz inceleme: Takım Y portre kodu",
+   "model": "model-gizli",
+   "effort": "medium",
+   "commit": null,
+   "baslangic": "2026-12-18T01:12:34+01:00",
+   "bitis": "2026-12-18T01:18:34+01:00",
+   "sure_s": 360,
+   "test": null,
+   "token": 213653,
+   "token_turu": "kümülatif bağlam sayacı (thread)",
+   "bulgular": {
+    "P0": 0,
+    "P1": 1,
+    "P2": 4
+   },
+   "orkestra_dogrulama": {
+    "P1-01": "GEÇERLİ (8 kombinasyondan 3'ü test ediliyor; git show ile doğrulandı)",
+    "P2-01..04": "makul, test/dayanıklılık iyileştirmesi; yanlış pozitif saptanmadı"
+   },
+   "yontem": "statik inceleme, test koşmadı"
+  },
+  {
+   "tur": "C3",
+   "taraf": "Takım Y",
+   "is": "çapraz inceleme: Takım X CLI+site",
+   "model": "model-gizli",
+   "effort": "medium",
+   "commit": null,
+   "baslangic": "2026-12-18T01:13:24+01:00",
+   "bitis": "2026-12-18T01:43:51+01:00",
+   "sure_s": 1918,
+   "test": {
+    "cli": {
+     "gecen": 8,
+     "kalan": 2,
+     "not": "temiz kurulum 30 s ETIMEDOUT (yük altında)"
+    },
+    "site": {
+     "gecen": 6,
+     "kalan": 0
+    }
+   },
+   "token": 139076,
+   "token_turu": "alt ajan toplamı",
+   "arac": 30,
+   "bulgular": {
+    "P1": 3,
+    "P2": 3
+   },
+   "orkestra_dogrulama": {
+    "gecerli": 4,
+    "kaynak_orkestra": 2,
+    "yanlis_pozitif": 0
+   },
+   "yontem": "dinamik (worktree, Playwright, npm pack, port denemeleri)"
+  }
+ ],
+ "commitler": [
+  {
+   "taraf": "Takım Y",
+   "commit": "f0bdf8a",
+   "zaman": "2026-12-18T00:59:43+01:00",
+   "konu": "Derleme çıktısını satır sonlarından bağımsız hâle getir",
+   "eklenen": 1,
+   "silinen": 1,
+   "dosya": [
+    "build.cjs"
+   ]
+  },
+  {
+   "taraf": "Takım Y",
+   "commit": "2a1d526",
+   "zaman": "2026-12-18T01:01:21+01:00",
+   "konu": "Tarayıcıda otomatik test için playwright-core ve pngjs altyapısını ekle",
+   "eklenen": 51,
+   "silinen": 0,
+   "dosya": [
+    "package.json",
+    "tests/widget-portresi.test.mjs"
+   ]
+  },
+  {
+   "taraf": "Takım Y",
+   "commit": "e39d6db",
+   "zaman": "2026-12-18T01:02:33+01:00",
+   "konu": "WebGL kullanılamadığında açılışta anlaşılır uyarı göster",
+   "eklenen": 19,
+   "silinen": 3,
+   "dosya": [
+    "template.html",
+    "tests/widget-portresi.test.mjs",
+    "viewer.js"
+   ]
+  },
+  {
+   "taraf": "Takım Y",
+   "commit": "61d9bf6",
+   "zaman": "2026-12-18T01:06:44+01:00",
+   "konu": "Widget portresi için şeffaf baş-omuz PNG dışa aktarımı ekle",
+   "eklenen": 78,
+   "silinen": 5,
+   "dosya": [
+    "template.html",
+    "tests/widget-portresi.test.mjs",
+    "viewer.js"
+   ]
+  },
+  {
+   "taraf": "Takım Y",
+   "commit": "2fa538b",
+   "zaman": "2026-12-18T01:10:04+01:00",
+   "konu": "Widget portresi senaryo testlerini genişlet",
+   "eklenen": 64,
+   "silinen": 0,
+   "dosya": [
+    "tests/widget-portresi.test.mjs"
+   ]
+  },
+  {
+   "taraf": "Takım Y",
+   "commit": "b5c9f01",
+   "zaman": "2026-12-18T01:11:44+01:00",
+   "konu": "Örnek widget portresini ekle",
+   "eklenen": 1,
+   "silinen": 0,
+   "dosya": [
+    ".gitignore"
+   ]
+  },
+  {
+   "taraf": "Takım Y",
+   "commit": "b7b7435",
+   "zaman": "2026-12-18T01:19:22+01:00",
+   "konu": "Test yardımcılarını ortak modüle taşı",
+   "eklenen": 53,
+   "silinen": 42,
+   "dosya": [
+    "package.json",
+    "tests/widget-portresi.test.mjs",
+    "tests/yardimci.mjs"
+   ]
+  },
+  {
+   "taraf": "Takım X",
+   "commit": "6454798",
+   "zaman": "2026-12-18T01:02:47+01:00",
+   "konu": "npm CLI: pixart studio ve validate komutlarını ekle",
+   "eklenen": 292,
+   "silinen": 0,
+   "dosya": [
+    "bin/pixart.cjs",
+    "package.json",
+    "schemas/profile.schema.json",
+    "tests/cli.test.cjs"
+   ]
+  },
+  {
+   "taraf": "Takım X",
+   "commit": "4238592",
+   "zaman": "2026-12-18T01:11:25+01:00",
+   "konu": "Statik tanıtım sitesi ve gömülebilir sağ alt avatar bileşeni ekle",
+   "eklenen": 327,
+   "silinen": 1,
+   "dosya": [
+    "package.json",
+    "site/demo.html",
+    "site/index.html",
+    "site/pixart-avatar.js",
+    "site/site.css",
+    "tests/site.test.cjs"
+   ]
+  }
+ ],
+ "capraz_inceleme": {
+  "aciklama": "Çapraz incelemeler. orkestra_karari: koordinatörün doğrulaması (gecerli = gerçek kusur; kaynak_orkestra = koordinatörün talimatı/sözleşmesi nedeniyle, incelenen takımın kusuru sayılmaz; makul = doğrulanmadı ama yanlış pozitif saptanmadı).",
+  "inceleyen_Takım_Y__incelenen_Takım_X": {
+   "yontem": "dinamik: geçici worktree, Playwright deneme betikleri, npm pack, port denemeleri",
+   "sure_s": 1827,
+   "bulgular": [
+    {
+     "id": "B1",
+     "seviye": "P1",
+     "ozet": "studio --profile v2 doğrulanıyor ama atölyede ayarlar uygulanmıyor",
+     "orkestra_karari": "kaynak_orkestra (sözleşmeye göre v2 okuma atölye tarafının işi)"
+    },
+    {
+     "id": "B2",
+     "seviye": "P1",
+     "ozet": "site henüz olmayan paket/PNG özelliklerini anlatıyor, demo portresi 404",
+     "orkestra_karari": "kaynak_orkestra (koordinatör bu metni ve görsel yolunu istedi; SVG yedeği var)"
+    },
+    {
+     "id": "B3",
+     "seviye": "P1",
+     "ozet": "site testi 404'ü route.fulfill ile sahte yanıtla örtüyor, '404 yok' kriteri boşuna yeşil",
+     "orkestra_karari": "gecerli"
+    },
+    {
+     "id": "B4",
+     "seviye": "P2",
+     "ozet": "esbuild/three çalışma zamanı bağımlılığı (44 MB); temiz kurulum testi 30 s'de zaman aşımına düşebiliyor",
+     "orkestra_karari": "gecerli (bağımlılık kısmını incelenen takım da kendisi bildirmişti; zaman aşımı ortama bağlı, koordinatör koşusunda geçti)"
+    },
+    {
+     "id": "B5",
+     "seviye": "P2",
+     "ozet": "EACCES'te yedek porta geçmiyor; 0.0.0.0'da dinleyen uygulamayı gölgeliyor",
+     "orkestra_karari": "gecerli (netsh ile dışlanan port üzerinde gösterildi)"
+    },
+    {
+     "id": "B6",
+     "seviye": "P2",
+     "ozet": "site/ kök olarak sunulursa ../ bağlantıları kırılıyor",
+     "orkestra_karari": "gecerli (dağıtım biçimine bağlı)"
+    }
+   ],
+   "temiz_bulunanlar": "traversal, host başlığı, HTML kaçışı, XSS, doğrulayıcı uç vakaları, SIGINT, çıkış kodları"
+  },
+  "inceleyen_Takım_X__incelenen_Takım_Y": {
+   "yontem": "statik: git show ile kod ve test okuma, test koşmadı",
+   "sure_s": 360,
+   "bulgular": [
+    {
+     "id": "P1-01",
+     "seviye": "P1",
+     "ozet": "8 uç kombinasyondan (baş×bere×sakal) yalnızca 3'ü test ediliyor",
+     "orkestra_karari": "gecerli (git show ile doğrulandı)"
+    },
+    {
+     "id": "P2-01",
+     "seviye": "P2",
+     "ozet": "WebGL bağlam kaybında portre düğmeleri etkin kalıyor",
+     "orkestra_karari": "makul"
+    },
+    {
+     "id": "P2-02",
+     "seviye": "P2",
+     "ozet": "T12 poz geri yüklemesini doğrudan sınamıyor",
+     "orkestra_karari": "makul"
+    },
+    {
+     "id": "P2-03",
+     "seviye": "P2",
+     "ozet": "zoom koruması varsayılan dışında sınanmıyor",
+     "orkestra_karari": "makul"
+    },
+    {
+     "id": "P2-04",
+     "seviye": "P2",
+     "ozet": "kesim yüksekliğinin doğruluğu piksel testiyle kanıtlanmıyor",
+     "orkestra_karari": "makul"
+    }
+   ],
+   "temiz_bulunanlar": "ayrı kamera, kesim düzlemi yönü, finally geri yükleme, şeffaflık, WebGL yok yolu, gizlilik, PNG meta, notebook işareti"
+  }
+ }
+}
