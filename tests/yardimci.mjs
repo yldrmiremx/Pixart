@@ -8,13 +8,13 @@ export const S={timeout:180000}
 let tarayici
 // Yalnızca tarayıcılı test dosyaları çağırır; birim testleri Chrome açmaz.
 export function tarayiciKur(){before(async()=>{tarayici=await chromium.launch({channel:kanal,headless:true,args})}); after(()=>tarayici?.close())}
-export async function ac({w=1280,h=800,dpr=1,webgl=true}={}){
+export async function ac({w=1280,h=800,dpr=1,webgl=true,adres=ADRES}={}){
  const ctx=await tarayici.newContext({viewport:{width:w,height:h},deviceScaleFactor:dpr,acceptDownloads:true})
  if(!webgl)await ctx.addInitScript(()=>{const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){return /webgl/i.test(String(t))?null:g.call(this,t,...a)}})
  const page=await ctx.newPage(),hatalar=[],disari=[]
  page.on('console',m=>{if(m.type()==='error')hatalar.push(m.text())}); page.on('pageerror',e=>hatalar.push(e.message))
  page.on('request',q=>{if(!/^(file|blob|data):/i.test(q.url()))disari.push(q.url())})
- await page.goto(ADRES)
+ await page.goto(adres)
  await page.waitForSelector(webgl?'body.ready':'body.nogl',{state:'attached',timeout:90000})
  await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
  return {ctx,page,hatalar,disari}

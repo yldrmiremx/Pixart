@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {parameters} from './pixart-profil.mjs'
+import {parameters,IFADELER,profilOku,profilYaz,ifadePoz} from './pixart-profil.mjs'
 const $=s=>document.querySelector(s)
 function hasWebGL(){try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch{return false}}
 function noWebGL(){document.body.classList.add('nogl');$('#nogl').hidden=false;for(const e of document.querySelectorAll('aside button,aside input'))e.disabled=true}
@@ -22,6 +22,7 @@ function resize(){let w=stage.clientWidth,h=stage.clientHeight,a=w/h,b=focus?1.7
 function view(){let y=focus?3.6:2.45;cam.zoom=1;ctrl.target.set(0,y,0);cam.position.set(2.15,y+1.04,10);ctrl.update();resize()}
 new ResizeObserver(resize).observe(stage);ctrl.addEventListener('change',render)
 let cfg={hat:false,beard:true,...Object.fromEntries(parameters.map(([k,a,b,c,d])=>[k,d]))},defaults={...cfg}
+let ifade='sakin'
 function update(){
  if(!root)return
  let h=find('Head'),s=cfg.size/100;h.scale.set(.918*s,s,s);find("Beanie").scale.setScalar(1);h.position.y=2.6+1.05*s
@@ -43,9 +44,9 @@ for(let [k,label,a,b,d] of parameters){
 }
 for(let n of ['hat','beard'])$('#'+n).onclick=()=>{cfg[n]=!cfg[n];update()}
 $('#face').onclick=()=>{focus=!focus;stage.classList.toggle("closeup",focus);$('#face').textContent=focus?'Tam boy':'Yüzü incele';view()}
-$('#reset').onclick=()=>{if(playing)$("#play").click();cfg={...defaults};focus=false;stage.classList.remove('closeup');$('#face').textContent='Yüzü incele';view();update()}
-$('#save').onclick=()=>indir(new Blob([JSON.stringify(cfg,null,2)]),'pixart.json')
-$('#load').onchange=async e=>{try{const p=JSON.parse(await e.target.files[0].text());for(let [k,_,a,b] of parameters)if(!Number.isInteger(p[k])||p[k]<a||p[k]>b)throw Error();if(typeof p.hat!=='boolean'||typeof p.beard!=='boolean')throw Error();for(let k in cfg)cfg[k]=p[k];update()}catch{alert('Geçerli bir Pixart profili seçin.')}e.target.value=''}
+$('#reset').onclick=()=>{if(playing)$("#play").click();cfg={...defaults};ifade='sakin';focus=false;stage.classList.remove('closeup');$('#face').textContent='Yüzü incele';view();update()}
+$('#save').onclick=()=>indir(new Blob([JSON.stringify(profilYaz(cfg,ifade),null,2)]),'pixart.json')
+$('#load').onchange=async e=>{try{const p=profilOku(JSON.parse((await e.target.files[0].text()).replace(/^\uFEFF/,'')));Object.assign(cfg,p.cfg);ifade=p.ifade;update()}catch{alert('Geçerli bir Pixart profili seçin.')}e.target.value=''}
 new GLTFLoader().parse(raw.buffer,'',g=>{
  root=g.scene;scene.add(root)
  const buf=new Uint8Array(256*256);let seed=3;for(let i=0;i<buf.length;i++){seed=seed*16807%2147483647;buf[i]=(seed%128)+64+45*Math.sin(i*.22+Math.sin((i>>8)*.16)*3)}
@@ -66,7 +67,7 @@ new GLTFLoader().parse(raw.buffer,'',g=>{
  }
  }
  })
- if(window.pixartProfile)Object.assign(cfg,window.pixartProfile)
+ if(window.pixartProfile)try{const p=profilOku(window.pixartProfile);Object.assign(cfg,p.cfg);ifade=p.ifade}catch(e){console.warn('Pixart: gömülü profil geçersiz, varsayılan karakter açıldı.',e.message)}
  view();update();for(const b of document.querySelectorAll('[data-px]'))b.disabled=false;$('body').classList.add('ready')
 },console.error)
 let playing=false,frame=0,last=0
@@ -110,5 +111,5 @@ function portrait(px){
 function indir(blob,name){const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 for(const b of document.querySelectorAll('[data-px]'))b.onclick=async()=>{if(!root)return;b.disabled=true
  try{indir(await portrait(+b.dataset.px),'pixart-widget-portresi-'+b.dataset.px+'.png')}catch(e){console.warn(e);alert('Portre oluşturulamadı.')}finally{b.disabled=false}}
-window.pixartDurum=()=>({kamera:[...cam.position.toArray(),cam.zoom,cam.left,cam.right,cam.top,cam.bottom],hedef:ctrl.target.toArray(),pr:r.getPixelRatio(),boyut:r.getSize(new T.Vector2()).toArray(),tampon:[r.domElement.width,r.domElement.height],stil:[r.domElement.style.width,r.domElement.style.height],oynuyor:playing,odak:focus,bas:root?find('Head').rotation.toArray().slice(0,3):null,goz:root?[1,-1].map(i=>find('Eye'+i).scale.y):null,kirpma:r.clippingPlanes.length,alfa:r.getClearAlpha(),cfg:{...cfg}})
+window.pixartDurum=()=>({kamera:[...cam.position.toArray(),cam.zoom,cam.left,cam.right,cam.top,cam.bottom],hedef:ctrl.target.toArray(),pr:r.getPixelRatio(),boyut:r.getSize(new T.Vector2()).toArray(),tampon:[r.domElement.width,r.domElement.height],stil:[r.domElement.style.width,r.domElement.style.height],oynuyor:playing,odak:focus,bas:root?find('Head').rotation.toArray().slice(0,3):null,goz:root?[1,-1].map(i=>find('Eye'+i).scale.y):null,kirpma:r.clippingPlanes.length,alfa:r.getClearAlpha(),cfg:{...cfg},ifade})
 }

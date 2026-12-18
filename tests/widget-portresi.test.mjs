@@ -16,7 +16,7 @@ test('T2 JSON kaydet, sıfırla, yükle ve geçersiz dosya uyarısı',S,async()=
  const [d]=await Promise.all([page.waitForEvent('download'),page.click('#save')])
  assert.equal(d.suggestedFilename(),'pixart.json')
  const buf=fs.readFileSync(await d.path())
- assert.deepEqual(JSON.parse(buf.toString('utf8')),{hat:true,beard:false,size:114,JawWidth:0,NoseDepth:0,Cheeks:0,eyes:40,brows:0,clay:52})
+ assert.deepEqual(JSON.parse(buf.toString('utf8')),{pixart:2,kimlik:{size:114,JawWidth:0,NoseDepth:0,Cheeks:0,eyes:40,brows:0},gorunum:{clay:52,hat:true,beard:false},durum:{ifade:"sakin"}})
  await page.click('#reset')
  assert.equal(await page.$eval('#size',e=>e.value),'94'); assert.equal(await basili(page,'hat'),'false')
  await page.setInputFiles('#load',{name:'pixart.json',mimeType:'application/json',buffer:buf})
