@@ -10,3 +10,5 @@ dependencies:
       - mediapipe==1.4.0
       - opencv-contrib-python==5.1.0.95
       - numpy==2.5.5
+      - ipywidgets>=8,<9
+      - matplotlib>=3.8
