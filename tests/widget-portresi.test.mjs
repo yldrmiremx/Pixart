@@ -45,3 +45,12 @@ test('T2 JSON kaydet, sıfırla, yükle ve geçersiz dosya uyarısı',S,async()=
  assert.deepEqual(hatalar,[]); assert.deepEqual(disari,[])
  await ctx.close()
 })
+
+test('T3 WebGL yokken anlaşılır uyarı ve kapalı düğmeler',S,async()=>{
+ const {ctx,page,hatalar,disari}=await ac({webgl:false})
+ assert.ok(await page.isVisible('#nogl')); assert.match(await page.textContent('#nogl'),/WebGL/)
+ for(const s of ['#save','#hat'])assert.ok(await page.isDisabled(s),s+' açık kaldı')
+ assert.equal(await page.$('body.ready'),null)
+ assert.deepEqual(hatalar,[]); assert.deepEqual(disari,[])
+ await ctx.close()
+})

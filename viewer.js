@@ -1,7 +1,13 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-const $=s=>document.querySelector(s),stage=$('main'),r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+const $=s=>document.querySelector(s)
+function hasWebGL(){try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch{return false}}
+function noWebGL(){document.body.classList.add('nogl');$('#nogl').hidden=false;for(const e of document.querySelectorAll('aside button,aside input'))e.disabled=true}
+if(!hasWebGL())noWebGL()
+else{try{start()}catch(e){console.warn('Pixart: WebGL başlatılamadı.',e);noWebGL()}}
+function start(){
+const stage=$('main'),r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
 stage.prepend(r.domElement);r.setPixelRatio(Math.min(1.7,devicePixelRatio))
 let scene=new T.Scene(),cam=new T.OrthographicCamera(-3,3,3,-3,.01,100),ctrl=new OrbitControls(cam,r.domElement)
 ctrl.enablePan=false;ctrl.minZoom=.65;ctrl.maxZoom=3;ctrl.minPolarAngle=1;ctrl.maxPolarAngle=2
@@ -76,3 +82,4 @@ function animate(t){
  render()
 }
 $('#play').onclick=()=>{playing=!playing;$('#play').setAttribute('aria-pressed',playing);cancelAnimationFrame(frame);blink=1;find('Head').rotation.set(0,0,0);update();if(playing)frame=requestAnimationFrame(animate)}
+}
