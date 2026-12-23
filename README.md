@@ -1,169 +1,88 @@
-# 🎨 PixartAnime | Kişiselleştirilmiş Anime Portresi
+# Pixart • Anime atölyesi
 
-**Görüntü işleme teknikleriyle bir fotoğraftan stilize, kişiselleştirilebilir 2D anime portresi oluşturma uygulaması.**
+**Pixart, tek bir fotoğraftan yüz oranlarını ve renkleri ölçerek düzenlenebilir bir 2D karakter çizer.** JupyterLab’de aynı yüzü portre ya da mini beden olarak görebilir, saç ve kıyafeti değiştirebilir, karakteri masaüstü maskotuna dönüştürebilirsin.
 
-![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white) ![OpenCV](https://img.shields.io/badge/OpenCV-Image%20Processing-5C3EE8?logo=opencv&logoColor=white) ![MediaPipe](https://img.shields.io/badge/MediaPipe-Face%20Landmarker-0097A7) ![Jupyter](https://img.shields.io/badge/JupyterLab-Notebook-F37626?logo=jupyter&logoColor=white)
+<p align="center">
+  <img width="30%" src="docs/ornek-1.svg" alt="Gece temalı portre">
+  <img width="30%" src="docs/ornek-2.svg" alt="Çift topuzlu, gözlüklü karakter ve kuş">
+  <img width="30%" src="docs/ornek-3.svg" alt="Okyanus temalı gömlekli karakter ve kedi">
+</p>
 
-> **Proje türü:** Üniversite Görüntü İşleme dersi / eğitim projesi  
-> **Geliştirici:** [İrem Yıldırım](https://github.com/yldrmiremx)  
-> **Durum:** JupyterLab üzerinde tek kare fotoğraf analizi ve SVG portre üretimi. Henüz mobil uygulama veya sürekli canlı yüz takibi değil.
+*Bu üç çizimi Pixart’ın kendi örnek profiliyle oluşturdum. Her birinde aynı yüz ölçülerini farklı görünüm ve tema ayarlarıyla kullandım.*
 
-## 🌟 Proje hakkında
+[Kurulum](#kurulum) · [İlk karakter](#ilk-karakter) · [Kodun işleyişi](#kodun-işleyişi) · [Teknik sorular ve demo](ANIME.md) · [Önceki portre sürümü](https://github.com/yldrmiremx/Pixart/tree/fc9f2a5c187ffa1b13d29c78571a792e584cb489)
 
-PixartAnime, kameradan çekilen tek bir kareyi veya yüklenen JPG/PNG fotoğrafını işleyerek anime tarzında bir portre oluşturur. Bir görüntüyü doğrudan anime filtresinden geçirmek yerine, **yüzdeki referans noktalarını ve renkleri analiz eder; elde edilen ölçümleri önceden tasarlanan 2D SVG karakterin parametrelerine uygular.** Çıktı daha sonra tema, saç rengi, saç uzunluğu ve gözlük seçeneğiyle özelleştirilebilir.
+## Kurulum
 
-Bu proje, yüz tanıma/kimlik doğrulama veya üretken yapay zekâ ile fotogerçekçi görüntü üretme uygulaması değildir. Fotoğrafın birebir kopyasını değil, yüz özelliklerinden ilham alan **stilize bir avatar** üretir.
+Windows’ta [Anaconda](https://www.anaconda.com/download) veya Miniconda ve Python 3.12 ile çalışabilirsin. Kamera ve masaüstü maskotu için JupyterLab’i kendi bilgisayarında başlat.
 
-## ✨ Neler yapabiliyor?
+1. GitHub’da **Code → Download ZIP** seç. ZIP’e sağ tıklayıp **Tümünü ayıkla**. İçinde `Pixart-Anime.ipynb`, `atolye.py` ve `environment.yml` bulunan klasörü aç. Yalnızca defteri indirirsen yardımcı modüller eksik kalır.
+2. Dosya Gezgini’nde klasörün yolunu kopyala. **Anaconda Prompt** açıp aşağıdaki ilk satırdaki örnek yolu kendi klasörünün yoluyla değiştir.
 
-- **Fotoğraf girişi:** Bilgisayardan JPG/JPEG/PNG yükleme (en fazla 15 MB).
-- **Kamera:** Bilgisayarın varsayılan kamerasından **tek kare** çekme.
-- **Yüz analizi:** MediaPipe Face Landmarker ile yüz referans noktalarının bulunması.
-- **Kişiselleştirme:** Göz büyüklüğü ve aralığı, çene oranı, ağız açıklığı ve gülümseme gibi ölçümlerin SVG çizimine aktarılması.
-- **Renk çıkarımı:** Yanaklardan yaklaşık ten rengi, alın üzerindeki örnekten yaklaşık saç rengi belirleme.
-- **Stil:** Gece, Sakura ve Okyanus temaları; saç rengi ve uzunluğu; gözlük seçeneği.
-- **Çıktı:** 480 × 480 koordinat alanında, ölçeklenebilir **SVG** dosyası kaydetme.
-- **Kontrollü hata yönetimi:** Tek yüz tespit edilemediğinde veya görüntü uygun olmadığında anlaşılır uyarı gösterme.
-
-**Sınırlar:** Tam vücut analizi, kişiye özel tüm saç modellerinin otomatik tanınması, cinsiyet seçimi, evcil hayvan avatarı, Kotlin/Android arayüzü ve sürekli canlı video takibi bu depodaki mevcut sürümde yer almıyor. Bunlar sonraki geliştirmeler için değerlendirilebilir.
-
-## 🧠 Nasıl çalışıyor?
-
-```mermaid
-flowchart LR
-    A["Kamera veya fotoğraf"] --> B["OpenCV ile görüntü hazırlama"]
-    B --> C["MediaPipe yüz noktaları"]
-    C --> D{"Uygun tek yüz?"}
-    D -->|Hayır| E["Uyarı"]
-    D -->|Evet| F["Geometri ve renk analizi"]
-    F --> G["Parametrik SVG portre"]
-    G --> H["Stil seçenekleri"]
-    H --> I["SVG kaydet"]
-```
-
-1. OpenCV, kameradan görüntü alır veya yüklenen fotoğrafı çözümler ve BGR → RGB dönüşümünü gerçekleştirir.
-2. Büyük görüntüler gerektiğinde küçültülür; MediaPipe Face Landmarker yüz noktalarını çıkarır.
-3. NumPy ile noktalar arasındaki uzaklıklar, yüz genişliğine göre normalize edilerek göz ve çene gibi oranlar hesaplanır.
-4. Yanak ve saç bölgesi çevresinden alınan piksel örneklerinin medyanı üzerinden yaklaşık renk tahmini yapılır.
-5. Yüz oranları ve renkler, Python ile oluşturulmuş SVG vektör şekillerine uygulanır.
-6. Jupyter arayüzündeki stil seçimleri çizimi yeniden oluşturur; **SVG kaydet** çıktıyı diske yazar.
-
-## 🛠️ Kullanılan teknolojiler
-
-| Teknoloji | Projedeki rolü |
-|---|---|
-| **Python 3.12** | Temel uygulama ve çizim mantığı |
-| **OpenCV** | Kameradan kare alma, görüntü okuma, yeniden boyutlandırma ve renk dönüşümü |
-| **MediaPipe Face Landmarker** | Yüz işaret noktalarını tespit etme |
-| **NumPy** | Nokta uzaklığı, oran ve piksel tabanlı renk hesaplamaları |
-| **JupyterLab + ipywidgets** | Etkileşimli arayüz, yükleme, butonlar ve stil seçenekleri |
-| **IPython** | SVG önizlemesi ve indirilebilir dosya bağlantısı |
-| **SVG** | Çözünürlükten bağımsız 2D karakter çizimi |
-| **Conda** | Tekrarlanabilir Python ortamı tanımı |
-
-`environment.yml` ayrıca Matplotlib bağımlılığını içerir; mevcut portre çizimi Matplotlib yerine SVG kullanır.
-
-## 🚀 Kurulum ve çalıştırma (Windows)
-
-**Önerilen ortam:** Anaconda veya Miniconda, Windows ve Python 3.12. Bu depoda çalıştırılan kullanıcı arayüzü **Jupyter Notebook** içindedir; `pixart_anime.py` dosyasını tek başına çalıştırmak uygulama panelini başlatmaz.
-
-### 1 — Projeyi bilgisayara alın
-
-Git kuruluysa PowerShell veya Anaconda Prompt'ta:
-
-```powershell
-git clone https://github.com/yldrmiremx/Pixart.git
-cd Pixart
-```
-
-Git olmadan da GitHub'da **Code → Download ZIP** seçeneğiyle indirebilir, ZIP'ten çıkarıp proje klasörünü açabilirsiniz.
-
-### 2 — Ortamı kurun
-
-**Anaconda Prompt** açın ve proje klasöründe:
-
-```powershell
+```bat
+cd /d "C:\Projeler\Pixart-main"
 conda env create -f environment.yml
 conda activate pixart
+python -m ipykernel install --user --name pixart --display-name "Python 3.12 (Pixart)"
+python -m jupyterlab
 ```
 
-> **Not:** Ortam dosyasındaki paket sürümleri kurulmadan önce bu işletim sistemindeki paket erişilebilirliği doğrulanmalıdır. Kurulum hata verirse hata mesajını inceleyin; sürümleri rastgele değiştirmeyin.
+3. Tarayıcıda açılan JupyterLab’de [Pixart-Anime.ipynb](Pixart-Anime.ipynb) dosyasına çift tıkla. Sağ üstten **Python 3.12 (Pixart)** çekirdeğini seç. **Run → Run All Cells** ile hücreleri çalıştır. Örnek karakter ve düzenleme paneli görünür.
 
-### 3 — JupyterLab'i başlatın
+<details>
+<summary>Bilgisayarımda pixart ortamı zaten var veya VS Code kullanıyorum</summary>
 
-```powershell
-jupyter lab
+Python 3.12 kullanan mevcut Pixart ortamını açtıysan yeniden oluşturma. Proje klasöründeki Anaconda Prompt’ta şu komutlarla paketleri kurabilirsin.
+
+```bat
+conda activate pixart
+python --version
+python -m pip install -r requirements.txt
+python -m ipykernel install --user --name pixart --display-name "Python 3.12 (Pixart)"
+python -m jupyterlab
 ```
 
-Açılan JupyterLab ekranında **`Pixart-Anime.ipynb`** dosyasını seçin. Gerekirse doğru Python çekirdeğini seçip **Run → Run All Cells** komutunu çalıştırın. Başlangıçta örnek karakter ve kontrol paneli görünür.
+VS Code’da **Python** ve **Jupyter** eklentilerini kur. **File → Open Folder** ile proje klasörünü aç. Defterde **Select Kernel → Python 3.12 (Pixart) → Run All** yolunu izle.
 
-### 4 — Kendi karakterinizi oluşturun
+</details>
 
-1. **Kameradan çek** ile tek kare alın veya **Fotoğraf seç** ile JPG/PNG yükleyin.
-2. En iyi sonuç için tek kişi, önden yüz ve yeterli aydınlatma kullanın.
-3. Oluşturulan portrede **Tema**, **Saç rengi**, **Uzun saç** ve **Gözlük** seçeneklerini değiştirin.
-4. **SVG kaydet** düğmesine basın. Çizim, Jupyter çekirdeğinin çalışma dizinine zaman damgalı `Pixart-*.svg` adıyla kaydedilir.
+## İlk karakter
 
-**İlk analizde internet gerekebilir:** `face.task` modeli bilgisayarda yoksa MediaPipe model deposundan indirilir ve SHA-256 özeti doğrulanır. Yüklenen yüz fotoğrafı bu indirme işleminde sunucuya gönderilmez.
-
-## 📁 Proje dosyaları
-
-```text
-Pixart/
-├── Pixart-Anime.ipynb    # Jupyter kullanıcı arayüzü
-├── pixart_anime.py       # Kamera, yüz analizi, SVG çizimi
-├── environment.yml      # Conda / pip bağımlılıkları
-├── ANIME.md             # Teknik kullanım notları
-├── README.md            # Bu tanıtım ve kurulum rehberi
-├── .gitignore           # Yerel ve kişisel dosyaları hariç tutma
-└── .gitattributes
-```
-
-## 🔎 Görüntü işleme dersinde anlatılabilecek noktalar
-
-**Yüz noktaları (landmarks):** Göz, ağız ve çene çevresinde belirlenen referans koordinatlar.  
-**Normalizasyon:** Mesafelerin yüz genişliğine bölünmesiyle farklı görüntü boyutları arasında daha tutarlı özellikler.  
-**Renk analizi:** Küçük görüntü bölgelerindeki RGB piksel değerlerinin medyanı; parlaklık ve arka plan nedeniyle yaklaşık sonuç verir.  
-**Parametrik görselleştirme:** Ölçüm değerlerinin SVG çiziminin geometrisini değiştirmesi.
-
-Detaylı formüller, fonksiyonlar ve kullanım notları için [ANIME.md](ANIME.md) ve [pixart_anime.py](pixart_anime.py) dosyalarına bakabilirsiniz.
-
-## 🔒 Gizlilik ve sınırlamalar
-
-- Fotoğraf yerel bellekte analiz edilir; uygulama kaynak fotoğrafı ayrı bir görüntü dosyası olarak kaydetmez.
-- Kamera yalnızca tek karelik çekimde açılır ve sonrasında bırakılır.
-- Kamuya açık GitHub depolarına kişisel fotoğrafları ve kişisel bilgi içeren notebook çıktılarını yüklemeyin.
-- Saç renk tahmini, örneklemenin arka plana denk gelmesi nedeniyle yanıltıcı olabilir.
-- Çıktı sanatsal bir portredir; biyometrik kimlik doğrulaması veya tam fiziksel benzerlik iddiası taşımaz.
-
-## 🧩 Sorun giderme
-
-| Problem | Kontrol |
+| Adım | Ne yapabilirsin? |
 |---|---|
-| `conda` tanınmıyor | Komutları Anaconda Prompt'ta çalıştırın veya Conda kurulumunu kontrol edin. |
-| `ModuleNotFoundError` | `pixart` ortamını etkinleştirin ve aynı çekirdeği Jupyter'da seçin. |
-| Kamera açılmıyor | Windows kamera izinlerini ve kamerayı kullanan diğer uygulamaları kontrol edin. |
-| Tek yüz uyarısı | Kadraja tek kişi alın, yüzü önden ve aydınlık gösterin. |
-| Model indirilemiyor | İnternet bağlantısını ve `face.task` model erişimini kontrol edin. |
-| Karakter yeterince benzemiyor | Işık, bakış açısı ve mevcut manuel stil seçeneklerini değiştirin. |
+| 1. Görüntü al | **Fotoğraf seç** ile en fazla 15 MB boyutunda JPG veya PNG yükle. **Kameradan çek** tek kare işler ve kamerayı kapatır. |
+| 2. Ölçümleri incele | **Yüz noktalarını göster** ile noktaları önizlemede aç. Boy/en oranını ve göz açıklığını incele. |
+| 3. Görünümü düzenle | **Portre** veya **Mini beden** seç. Saçsız görünümü, saç modellerini, göz rengini, kıyafeti ve aksesuarları dene. Karakter stilini kullanıcı seçer. |
+| 4. Beden ekle | İsteğe bağlı **Tam boy seç** ile ellerin ve ayak bileklerin göründüğü ikinci bir fotoğraf yükle. Omuz, kol ve bacak oranlarını ve giysi renklerini incele. |
+| 5. Kaydet | **SVG kaydet** ölçeklenebilir çizimi, **PNG kaydet** 960 × 960 piksel görseli defterin çalıştığı klasöre yazar. Dosya bağlantısı panelde görünür. |
 
-## 🗺️ Yol haritası
+**Maskot** için mini beden görünümünde bir dost seçip **Maskotu aç** düğmesine bas. Sürükleyerek taşı, çift tıklayarak sevindir. Sağ tık menüsünden **Kitap oku**, **Gez**, **Alarm kur** veya **Kapat** seçeneklerini kullan. Dost fotoğrafından orta bölgenin rengi alınır. Türü kullanıcı seçer.
 
-- [ ] Daha çeşitli saç ve yüz şekli şablonları
-- [ ] İsteğe bağlı karakter/cinsiyet görünüm seçenekleri
-- [ ] Genişletilmiş kıyafet, aksesuar ve evcil hayvan karakterleri
-- [ ] PNG dışa aktarma
-- [ ] Otomatik testler ve kurulum doğrulaması
-- [ ] Gerçek zamanlı kamera analizi ve Android/Kotlin entegrasyonu (ayrı geliştirme aşaması)
+## Kodun işleyişi
 
----
+1. [pixart_anime.py](pixart_anime.py) görüntüyü OpenCV ile okuyup BGR kanallarını RGB sırasına getirir. Uzun kenarı 1.280 pikseli aşan kareleri küçültür. MediaPipe Face Landmarker ile tek yüzü kontrol eder.
+2. [analiz.py](analiz.py) ve yüz ölçüm kodu, NumPy ile noktalar arasındaki mesafeleri hesaplar. Örneğin 40 piksel genişliğindeki bir göz, 200 piksellik bir yüzde **0,20** oranını verir. Çekim uzaklığı değiştiğinde bu oran daha az değişir. Renkler küçük bölgelerdeki piksel değerlerinin medyanından tahmin edilir.
+3. [cizim.py](cizim.py) ölçümleri SVG çizgisinin koordinatlarına, boyutlarına ve renklerine aktarır. [atolye.py](atolye.py) ipywidgets ile seçimleri izler. Tema değişince mevcut ölçüleri kullanarak çizimi yeniler.
+4. [png_kayit.py](png_kayit.py) SVG’yi PySide6 ile PNG’ye dönüştürür. [maskot.py](maskot.py) masaüstü penceresini ve hareketleri, [dost.py](dost.py) hayvan çizimlerini yönetir.
 
-## 🌍 English summary
+**Sınırlar ve gizlilik.** Pixart kimlik tespiti yapmaz. Işık, arka plan ve kadraj özellikle saç, ten ve göz rengi tahminini etkileyebilir. Beden değerleri göreli oranlardır. Yerel kurulumda görüntüler bilgisayarda işlenir. İlk yüz analizinde eksikse [MediaPipe modeli](https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task) indirilir, dosya özeti doğrulanır ve `face.task` olarak saklanır. Defter paylaşmadan önce fotoğraflı çıktıları temizle.
 
-**PixartAnime** is a Python-based academic image-processing project that creates a customizable **2D anime-inspired SVG portrait** from a photograph or a single webcam frame. It uses **OpenCV** for image input and preprocessing, **MediaPipe Face Landmarker** to identify facial landmarks, and **NumPy** to calculate facial proportions and sample colors. A JupyterLab interface built with **ipywidgets** allows users to customize the generated portrait and export it as SVG.
+## Sorun giderme
 
-**Run:** Clone the repository, create the environment using `conda env create -f environment.yml`, activate it with `conda activate pixart`, start `jupyter lab`, open `Pixart-Anime.ipynb`, and select **Run All Cells**.
+| Belirti | Çözüm |
+|---|---|
+| `No module named atolye` | ZIP’i tamamen çıkardığını ve .py dosyalarının defterle aynı klasörde olduğunu kontrol et. |
+| `cv2`, `mediapipe` veya widget hatası | Pixart çekirdeğini seç. Gerekirse paketleri bu ortamda yükleyip çekirdeği yeniden başlat ve tüm hücreleri çalıştır. |
+| Model indirilemiyor | İnternet ve klasöre yazma erişimini kontrol et. İndirdiğin modelin dosya adı `face.task` olmalı. |
+| Tek yüz uyarısı | Aydınlık ortamda karşıdan çekilmiş, tek kişilik daha yakın bir portre kullan. |
+| Tam boy, PNG veya maskot açılmıyor | Tam boy için MediaPipe 0.10.21, PNG ve masaüstü penceresi için PySide6 gerekiyor. Kurulumdan sonra çekirdeği yeniden başlat. |
 
-**Scope:** Single-frame image processing and template-based 2D vector drawing—not identity recognition, continuous face tracking, a generative image model, or an Android app.
+## Test
 
-**Developer:** [İrem Yıldırım](https://github.com/yldrmiremx) · **Purpose:** Image Processing coursework and portfolio demonstration.
+[test_pixart.py](test_pixart.py) iki farklı tek kişilik görselle ölçümlerin değişmesini, geçersiz girdileri, kamera taklidini, 1.728 stil kombinasyonunun SVG çıktısını ve PNG/SVG kaydını kontrol eder. İlk görseldeki yüz kırpımı için scikit-image paketinin `astronaut.png` örneğini, ikinci görsel için Matplotlib’in `grace_hopper.jpg` dosyasını kullan. Dosyaları bilgisayarındaki konumlarıyla belirt.
+
+```bat
+python test_pixart.py "C:\Ornekler\astronaut.png" "C:\Ornekler\grace_hopper.jpg"
+```
+
+Başarılı çalışmada son satırda `PASS 1728` görünür. Bu sayı farklı çizim ayarlarını ifade eder. Yüz benzerliği için bir doğruluk ölçüsü değildir.

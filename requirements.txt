@@ -1,0 +1,7 @@
+numpy==1.26.4
+opencv-contrib-python==4.11.0.86
+mediapipe==0.10.21
+ipywidgets==8.1.9
+ipykernel==7.4.0
+jupyterlab>=4,<5
+PySide6>=6.6,<7

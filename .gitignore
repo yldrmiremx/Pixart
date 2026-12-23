@@ -27,3 +27,7 @@ private/
 *.tar
 *.bak
 *.pdf
+Pixart-*.svg
+.conda/
+.idea/
+.vscode/

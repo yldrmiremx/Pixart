@@ -1,17 +1,58 @@
-# Pixart | Anime atölyesi
+# Pixart nasıl çalışıyor?
 
-Pixart-3D.ipynb mevcut 3D çalışma için kullanılabilir. Yeni Pixart-Anime.ipynb, fotoğraf veya kameradan aldığı ölçülerle iki boyutlu bir anime portresi çizer.
+Pixart’ı Python ve JupyterLab ile geliştirdim. Amacım, bir fotoğraftaki yüz özelliklerini ölçüp kişiye benzeyen, düzenlenebilir bir 2D karakter oluşturmaktı.
 
-## Çalıştırma
+Önce OpenCV ile görüntüyü okuyup renk sırasını RGB’ye çevirdim. MediaPipe ile göz, burun, ağız ve çene gibi bölgelerin noktalarını buldum. NumPy ile bu noktalar arasındaki mesafeleri hesapladım. Yakın ve uzak çekimleri karşılaştırabilmek için göz genişliği gibi ölçüleri yüz genişliğine böldüm.
 
-1. Depoyu ZIP olarak indirip çıkarın. Pixart-Anime.ipynb ve pixart_anime.py aynı klasörde olmalı.
-2. Projenin environment.yml ortamında JupyterLab açın. Alternatif olarak Python ortamında jupyterlab, ipykernel, ipywidgets 8, mediapipe, numpy ve opencv-contrib-python kurulu olmalı.
-3. Pixart-Anime.ipynb içinde Run → Run All Cells seçin. Örnek portre kamera açılmadan görünür.
-4. Tek başınıza, önden ve aydınlıkta **Kameradan çek** düğmesine basın veya 15 MB'a kadar JPG/PNG seçin. Kamera, Jupyter çekirdeğinin çalıştığı bilgisayardaki varsayılan cihazdır. Yerel Jupyter kullanın.
-5. Gözlüğü, saç uzunluğunu, saç rengini ve temayı değiştirin. **SVG kaydet** ile defterin yanında yeni bir vektör dosyası oluşturun. Tarayıcıda açabilirsiniz.
+Bu oranları ve fotoğraftan örneklediğim renkleri SVG çizimine aktardım. Kullanıcı saç modelini ve kıyafeti değiştirebiliyor. İsterse ayrı bir tam boy fotoğrafla beden oranlarını da ekleyebiliyor. Sonucu PNG veya SVG olarak kaydedebiliyor ya da masaüstünde hareket eden bir maskot olarak açabiliyor.
 
-## Görüntü işleme
+## Canlı gösterim
 
-OpenCV, kameradan ilk kareleri alıp pozlamayı dengeler ve son kareyi RGB'ye dönüştürür. MediaPipe Face Landmarker ile çıkarılan nokta uzaklıkları yüz genişliğine bölünür. Göz ve çene oranları ile ağız açıklığı SVG çizimindeki boyutları belirler. İfade, ağız köşelerinin dudak merkezine göre konumundan yaklaşık hesaplanır. Yanakların ve alın üstünün medyan renkleri stilize edilir. Saç örneği arka plana denk gelebilir. Saç uzunluğu ve gözlük kullanıcı tercihidir. Çizim birebir yüz kopyası değildir.
+1. **Run All → Fotoğraf seç**  
+   Önden çekilmiş, iyi ışık alan tek kişilik bir fotoğraf kullan. Modeli sunumdan önce bir kez çalıştır.
+2. **Yüz noktalarını göster → Portre**  
+   Göz ve çenedeki noktaları göster. Saçı değiştirince aynı ölçümlerle çizimin yenilendiğini anlat.
+3. **Mini beden → PNG kaydet**  
+   İstersen Tam boy seç ile ayrı bir fotoğraf yükle. Maskotu aç ve sağ tıkla Kitap oku seçeneğini göster.
 
-Fotoğraf yerel bellekte işlenir. İlk analizde face.task eksikse Google'dan indirilir ve SHA-256 değeri doğrulanır. Bu indirme portreyi göndermez. Kamera ölçümden önce kapatılır. Kişisel çıktıları herkese açık depoya eklemeyin. Paylaşmadan önce hücre çıktılarını temizleyin.
+## Teknik sorular
+
+### Görüntü işleme projenin neresinde?
+
+Görüntüyü okuyup renk kanallarını düzenliyorum. Yüz noktalarını bulduktan sonra aralarındaki uzaklıkları ve belirli bölgelerin renklerini hesaplıyorum. Bunlar çizimin şeklini ve rengini belirliyor.
+
+### OpenCV, MediaPipe ve NumPy ne yapıyor?
+
+OpenCV fotoğrafı ve kamera karesini okuyor. MediaPipe yüz ve beden noktalarını çıkarıyor. NumPy mesafe, oran ve medyan gibi sayısal işlemleri yapıyor.
+
+### BGR’yi neden RGB’ye çevirdin?
+
+OpenCV burada renkleri mavi, yeşil, kırmızı sırasıyla okuyor. MediaPipe’a RGB görüntü veriyorum. Dönüşüm yapmazsam kırmızı ve mavi kanallar yer değiştirmiş olur.
+
+### Normalizasyon nedir?
+
+Ölçüyü ortak bir referansa bölüyorum. Göz 40, yüz 200 piksel ise oran 0,20 olur. Daha uzaktan göz 20, yüz 100 piksel olsa da oran yine 0,20 kalır.
+
+### Renk için neden tek piksel kullanmadın?
+
+Bir piksel gölgede veya ışık yansımasında kalabilir. Birden fazla küçük bölgeden örnek alıp her renk kanalının medyanını kullanıyorum. Bu, uç değerlerin etkisini azaltıyor.
+
+### Yüz şeklini nasıl buluyorsun?
+
+Yüz uzunluğu, çene genişliği ve alt yüz ölçülerini oranlıyorum. Kodda belirlediğim eşiklere göre oval, uzun, yuvarlak veya köşeli seçiyorum. Kullanıcı tahmini değiştirebiliyor.
+
+### Yapay zekâyı sen mi eğittin?
+
+Hazır MediaPipe modellerini kullandım. Benim uygulama tarafındaki işim, noktaları ölçülere dönüştürmek ve bunları çizime bağlamak. Kişinin kimliğini belirlemiyorum.
+
+### Tam boy özelliği gerçek boyu ölçüyor mu?
+
+Hayır. Pose modelinin 33 noktasından gerekli olanları kontrol ediyorum. Omuz ve kalça orta noktaları arasındaki mesafeyi referans alıyorum. Sonuç santimetre değil, orandır.
+
+### SVG ile PNG arasındaki fark nedir?
+
+SVG, çizgileri ve şekilleri matematiksel olarak tarif ediyor. Büyütünce keskinliğini koruyor. PNG, piksellerden oluşuyor. PySide6 ile 960 × 960 piksel çıktı üretiyorum.
+
+### Projeyi hangi durumlarda geliştirmek gerekir?
+
+Düşük ışık, eğik yüz veya saçla aynı renkteki arka plan tahminleri bozabiliyor. Saç bölgesini daha iyi ayırmak ve farklı ışıklarda aynı kişiyle test yapmak isterim.
